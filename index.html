@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>评茶员高级职业鉴定 — 交互式测验</title>
+<style>
+:root {
+  --bg: #f5f0e8;
+  --card-bg: #ffffff;
+  --primary: #4a7c59;
+  --primary-light: #e8f5e9;
+  --correct: #2e7d32;
+  --correct-bg: #e8f5e9;
+  --wrong: #c62828;
+  --wrong-bg: #ffebee;
+  --text: #2c2c2c;
+  --text-light: #666;
+  --border: #e0d8c8;
+  --gold: #b8860b;
+  --tea: #8B6914;
+  --tag-single: #4a7c59;
+  --tag-multi: #1565c0;
+  --tag-judge: #e65100;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #3d6b4f, #4a7c59);
+  color: white;
+  padding: 20px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header h1 {
+  font-size: 1.3em;
+  font-weight: 600;
+}
+
+.header .stats {
+  display: flex;
+  gap: 16px;
+  font-size: 0.9em;
+  opacity: 0.9;
+}
+
+.header .stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Main container */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: 500;
+  transition: all 0.2s;
+  color: var(--text);
+}
+
+.tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tab.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.tab .count {
+  font-size: 0.8em;
+  opacity: 0.7;
+  margin-left: 4px;
+}
+
+/* Top bar */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 4px;
+  background: var(--border);
+  border-radius: 20px;
+  padding: 3px;
+}
+
+.mode-btn {
+  padding: 8px 18px;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 500;
+  background: transparent;
+  color: var(--text-light);
+  transition: all 0.2s;
+}
+
+.mode-btn.active {
+  background: white;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.shuffle-btn {
+  padding: 8px 16px;
+  border-radius: 18px;
+  border: 1.5px solid var(--primary);
+  background: white;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.shuffle-btn:hover {
+  background: var(--primary-light);
+}
+
+/* Progress bar */
+.progress-wrap {
+  margin-bottom: 20px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.85em;
+  color: var(--text-light);
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* Question card */
+.card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  transition: all 0.3s;
+}
+
+.card.solved-correct {
+  border-left: 4px solid var(--correct);
+}
+
+.card.solved-wrong {
+  border-left: 4px solid var(--wrong);
+}
+
+.q-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.q-number {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 4px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.q-type-tag {
+  font-size: 0.75em;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 10px;
+  color: white;
+}
+
+.q-type-tag.single { background: var(--tag-single); }
+.q-type-tag.multi { background: var(--tag-multi); }
+.q-type-tag.judge { background: var(--tag-judge); }
+
+.q-stem {
+  font-size: 1.1em;
+  line-height: 1.7;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+/* Options */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 1em;
+  line-height: 1.5;
+  user-select: none;
+}
+
+.option:hover {
+  border-color: var(--primary);
+  background: #f8fdf9;
+}
+
+.option:active {
+  transform: scale(0.995);
+}
+
+.option.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.option.correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+
+.option.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.option.disabled {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.option .letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9em;
+  flex-shrink: 0;
+}
+
+.option.selected .letter {
+  background: var(--primary);
+  color: white;
+}
+
+.option.correct .letter {
+  background: var(--correct);
+  color: white;
+}
+
+.option.wrong .letter {
+  background: var(--wrong);
+  color: white;
+}
+
+/* Feedback */
+.feedback {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  font-weight: 500;
+  display: none;
+  animation: fadeIn 0.3s;
+}
+
+.feedback.show { display: block; }
+
+.feedback.correct-fb {
+  background: var(--correct-bg);
+  color: var(--correct);
+  border: 1px solid #c8e6c9;
+}
+
+.feedback.wrong-fb {
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  border: 1px solid #ffcdd2;
+}
+
+.feedback .correct-answer {
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+/* Explanation */
+.explanation {
+  margin-top: 12px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #fffdf5;
+  border: 1px solid #ffe082;
+  display: none;
+  animation: fadeIn 0.3s;
+  line-height: 1.7;
+  font-size: 0.95em;
+  color: #5d4037;
+}
+
+.explanation.show { display: block; }
+
+.explanation .exp-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--tea);
+}
+
+.explanation .exp-title::before {
+  content: "💡 ";
+}
+
+/* Navigation */
+.nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 24px;
+  border: 2px solid var(--primary);
+  background: white;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: var(--primary);
+  color: white;
+}
+
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.nav-btn.primary {
+  background: var(--primary);
+  color: white;
+}
+
+.nav-btn.primary:hover {
+  background: #3d6b4f;
+}
+
+.jump-input {
+  width: 60px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  text-align: center;
+  font-size: 0.9em;
+}
+
+.jump-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* Score summary */
+.score-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  display: none;
+}
+
+.score-card.show { display: block; }
+
+.score-card h2 {
+  font-size: 1.5em;
+  margin-bottom: 8px;
+}
+
+.score-big {
+  font-size: 3em;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 12px 0;
+}
+
+.score-detail {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.score-detail-item {
+  text-align: center;
+}
+
+.score-detail-item .val {
+  font-size: 1.8em;
+  font-weight: 700;
+}
+
+.score-detail-item .val.green { color: var(--correct); }
+.score-detail-item .val.red { color: var(--wrong); }
+.score-detail-item .label { font-size: 0.85em; color: var(--text-light); }
+
+/* Keyboard hint */
+.kbd-hint {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.8em;
+  margin-top: 12px;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #eee;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.9em;
+  border: 1px solid #ddd;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== Mobile bottom nav (hidden on desktop) ====== */
+.mobile-nav {
+  display: none;
+}
+
+/* ====== Save tip toast ====== */
+.save-tip {
+  position: fixed;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(0,0,0,0.78);
+  color: white;
+  padding: 10px 22px;
+  border-radius: 24px;
+  font-size: 0.88em;
+  z-index: 300;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.save-tip.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ====== History card ====== */
+.history-section {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #f8f9fa;
+  border: 1px solid var(--border);
+  text-align: left;
+  display: none;
+}
+
+.history-section.show { display: block; }
+
+.history-section h3 {
+  font-size: 0.95em;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.history-list {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.85em;
+}
+
+.history-item:last-child { border-bottom: none; }
+
+.history-item .h-date { color: var(--text-light); }
+
+.history-item .h-score {
+  font-weight: 600;
+}
+
+.history-item .h-score.good { color: var(--correct); }
+.history-item .h-score.bad { color: var(--wrong); }
+
+.clear-progress-btn {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  border: 1.5px solid var(--wrong);
+  background: white;
+  color: var(--wrong);
+  cursor: pointer;
+  font-size: 0.85em;
+  transition: all 0.2s;
+}
+
+.clear-progress-btn:hover {
+  background: var(--wrong-bg);
+}
+
+/* ====== Desktop jump input quick links ====== */
+/* ====== Responsive ====== */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.05em; }
+  .header .stats { font-size: 0.8em; gap: 10px; }
+  .card { padding: 16px; border-radius: 12px; }
+  .q-stem { font-size: 1em; line-height: 1.6; }
+  .option { padding: 13px 14px; font-size: 0.95em; min-height: 46px; }
+  .option .letter { width: 30px; height: 30px; font-size: 0.85em; }
+  .tabs {
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 9px 16px; font-size: 0.82em; white-space: nowrap; flex-shrink: 0; }
+  .top-bar { gap: 8px; }
+  .mode-btn { padding: 7px 14px; font-size: 0.8em; }
+  .shuffle-btn { padding: 7px 14px; font-size: 0.8em; }
+  .container { padding: 12px 12px 90px; }
+  .quick-nav { display: none; }
+  .kbd-hint { display: none; }
+  .nav-bar { display: none !important; }
+  .q-header { flex-wrap: wrap; gap: 6px; }
+  .score-card { padding: 24px 16px; }
+  .score-detail { gap: 20px; }
+
+  /* Fixed bottom navigation */
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    z-index: 200;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+    gap: 8px;
+    align-items: center;
+  }
+
+  .mn-btn {
+    flex: 1;
+    padding: 13px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 1em;
+    font-weight: 600;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .mn-btn:disabled {
+    opacity: 0.3;
+  }
+
+  .mn-counter {
+    font-size: 0.78em;
+    color: var(--text-light);
+    white-space: nowrap;
+    padding: 0 4px;
+  }
+
+  .save-tip {
+    bottom: 84px;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-light);
+}
+
+/* Quick nav dots */
+.quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 16px 0;
+  justify-content: center;
+}
+
+.quick-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-dot.current {
+  background: var(--primary);
+  transform: scale(1.5);
+}
+
+.quick-dot.correct-dot {
+  background: var(--correct);
+}
+
+.quick-dot.wrong-dot {
+  background: var(--wrong);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>🍵 评茶员高级职业鉴定 — 交互式测验</h1>
+    <div class="stats">
+      <span class="stat-item">📋 共 <strong>582</strong> 题</span>
+      <span class="stat-item" id="score-display">✅ 0 / 582</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-filter="all">全部<span class="count">(582)</span></button>
+    <button class="tab" data-filter="single">单选题<span class="count">(417)</span></button>
+    <button class="tab" data-filter="multi">多选题<span class="count">(42)</span></button>
+    <button class="tab" data-filter="judge">判断题<span class="count">(123)</span></button>
+  </div>
+
+  <!-- Top controls -->
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="quiz">📝 测验模式</button>
+      <button class="mode-btn" data-mode="review">📖 浏览模式</button>
+    </div>
+    <button class="shuffle-btn" id="shuffleBtn">🔀 随机打乱</button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progress-text">第 1 / 582 题</span>
+      <span id="progress-percent">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Quick nav dots -->
+  <div class="quick-nav" id="quickNav"></div>
+
+  <!-- Question card -->
+  <div class="card" id="questionCard">
+    <div class="q-header">
+      <span class="q-number" id="qNumber">第 1 题</span>
+      <span class="q-type-tag single" id="qType">单选题</span>
+      <span style="font-size:0.75em;color:var(--text-light)" id="qOrigin">原编号: 1</span>
+    </div>
+    <div class="q-stem" id="qStem"></div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="explanation" id="explanation"></div>
+  </div>
+
+  <!-- Score card (hidden initially) -->
+  <div class="score-card" id="scoreCard">
+    <h2>🎉 测验完成！</h2>
+    <div class="score-big" id="scorePercent">0%</div>
+    <div class="score-detail">
+      <div class="score-detail-item">
+        <div class="val green" id="scoreCorrect">0</div>
+        <div class="label">✅ 正确</div>
+      </div>
+      <div class="score-detail-item">
+        <div class="val red" id="scoreWrong">0</div>
+        <div class="label">❌ 错误</div>
+      </div>
+      <div class="score-detail-item">
+        <div class="val" id="scoreTotal" style="color:var(--primary)">0</div>
+        <div class="label">📋 总题数</div>
+      </div>
+    </div>
+    <button class="nav-btn primary" onclick="resetQuiz()">🔄 重新开始</button>
+    <button class="nav-btn" onclick="switchMode('review')" style="margin-left:8px">📖 浏览错题</button>
+    <div class="history-section" id="historySection">
+      <h3>📈 历史成绩（自动保存）</h3>
+      <div class="history-list" id="historyList"></div>
+      <button class="clear-progress-btn" onclick="clearAllProgress()">🗑️ 清除全部答题记录</button>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar" id="navBar">
+    <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">◀ 上一题</button>
+    <span>
+      <span style="font-size:0.85em;color:var(--text-light);margin-right:8px">跳转</span>
+      <input type="number" class="jump-input" id="jumpInput" min="1" placeholder="#" onkeydown="if(event.key==='Enter')jumpTo()">
+    </span>
+    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">下一题 ▶</button>
+  </div>
+
+  <!-- Mobile bottom navigation -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mn-btn" id="mnPrev" onclick="prevQuestion()">◀ 上一题</button>
+    <span class="mn-counter" id="mnCounter">1 / 582</span>
+    <button class="mn-btn" id="mnNext" onclick="nextQuestion()">下一题 ▶</button>
+  </div>
+
+  <div class="kbd-hint">
+    键盘快捷键：<span class="kbd">←</span> <span class="kbd">→</span> 切换题目 &nbsp;|&nbsp;
+    <span class="kbd">1</span>-<span class="kbd">4</span> 选择选项 &nbsp;|&nbsp;
+    <span class="kbd">R</span> 显示答案
+  </div>
+</div>
+
+<!-- Save tip toast -->
+<div class="save-tip" id="saveTip"></div>
+
+<script>
+// ============ DATA ============
+const ALL_QUESTIONS = [{"type": "single", "stem": "常用“细秀”来描述()形状紧直、秀丽匀齐：", "options": {"A": "针形", "B": "扁形", "C": "卷曲形", "D": "凤尾形"}, "answer": "A", "explanation": "", "id": 1, "global_id": 1}, {"type": "single", "stem": "凤凰水仙中品质最好的是()", "options": {"A": "凤凰单枞", "B": "凤凰浪菜", "C": "凤凰水仙", "D": "色种"}, "answer": "A", "explanation": "", "id": 2, "global_id": 2}, {"type": "single", "stem": "鲜叶为一芽一叶或一芽二叶，杀青后经揉捻再烘干，其形状应呈现出：()", "options": {"A": "燕尾形", "B": "兰花形", "C": "自然朵形", "D": "卷曲形"}, "answer": "D", "explanation": "这道题目询问的是特定茶叶加工方法后应呈现的形状。鲜叶经过杀青、揉 捻和烘干的处理后，其形状会发生变化。*燕尾形通常不是通过揉捻工艺得到的， 而是某些茶叶自然展开或特定工艺下形成的。*兰花形则常见于某些特定类型的 茶叶，如兰花茶，但它并不直接由杀青、揉捻和烘干的标准流程产生。*自然朵 形是指茶叶在加工过程中保持其原始形状或自然展开，而不是通过揉捻形成的。 *卷曲形则是揉捻工艺的典型结果，这一工艺通过揉捻茶叶来释放其汁液并塑造 其形状。由于题目中提到的鲜叶经过揉捻处理，我们可以推断出茶叶的形状应呈 现出卷曲形。因此，正确答案是D: 卷曲形。", "id": 3, "global_id": 3}, {"type": "single", "stem": "根据对茶样外形特征观察结果，下列()符合三级铁观音标准样。", "options": {"A": "条索肥壮，紧结重实，砂绿，三节色", "B": "条索壮结欠重实，砂绿欠明", "C": "条索粗壮，微重实，欠乌油润", "D": "条索粗壮，枯燥，褐燥"}, "answer": "B", "explanation": "", "id": 4, "global_id": 4}, {"type": "single", "stem": "绿茶香浓郁、爽快而持久。这类香气可用下列评茶术语描述：()", "options": {"A": "清高持久", "B": "高爽持久", "C": "浓爽持久", "D": "鲜嫩持久"}, "answer": "B", "explanation": "绿茶的香气特点是香浓郁、爽快而持久。我们需要从给定的选项中找到最 符合这一描述的评茶术语。A.清高持久：这个术语中的“清高”更多地描述的是 香气的高雅和清新，而不是浓郁。B.高爽持久：这个术语中的“高爽”可以很好 地描述绿茶香气浓郁、爽快的特点，同时“持久”也符合绿茶香气的持久性。 C. 浓爽持久：虽然“浓爽”能够描述绿茶的香气浓郁和爽快，但通常绿茶的香气被 描述为更为“高爽”而非“浓爽”。D.鲜嫩持久：这个术语中的“鲜嫩”更多地 描述的是茶叶的质地或口感，而不是香气。综上所述，选项B “高爽持久”最能 准确地描述绿茶的香气特点。因此，正确答案是B。", "id": 5, "global_id": 5}, {"type": "single", "stem": "绿茶评茶计价，如外形评二等，内质评四等，应以()计价", "options": {"A": "二等", "B": "三等", "C": "四 等", "D": "五等"}, "answer": "B", "explanation": "", "id": 6, "global_id": 6}, {"type": "single", "stem": "乌龙茶审评时，选110ml 的倒钟形杯，请问其投叶量是()。", "options": {"A": "3g", "B": "4g", "C": "5g", "D": "7g"}, "answer": "C", "explanation": "", "id": 7, "global_id": 7}, {"type": "single", "stem": "审评名优绿茶，宜用()规格审评杯", "options": {"A": "110.ml", "B": "150.ml", "C": "200.ml"}, "answer": "B", "explanation": "", "id": 8, "global_id": 8}, {"type": "single", "stem": "茶 号 \"C300\" 代表()贸易标准样。", "options": {"A": "武夷奇种特级", "B": "武夷奇种一级", "C": "武夷奇种二级", "D": "武夷奇种三级"}, "answer": "A", "explanation": "", "id": 9, "global_id": 9}, {"type": "single", "stem": "患有高血脂的人，可多饮茶，因为，茶叶中含有的有效成分能有效地降低人 体血液中的血脂含量，该成分是：()", "options": {"A": "芳香物质", "B": "咖啡碱", "C": "茶氨酸", "D": "茶多酚"}, "answer": "D", "explanation": "", "id": 10, "global_id": 10}, {"type": "single", "stem": "\"滋味稍浓\"它的含义是说明茶汤()", "options": {"A": "低于对照标准茶样", "B": "相当于对照标准茶样", "C": "高于对照标准茶样", "D": "微高于对照标准茶样"}, "answer": "D", "explanation": "", "id": 11, "global_id": 11}, {"type": "single", "stem": "香气审评，纯正香气注意区别()", "options": {"A": "高山、低山、洲地之别", "B": "品种香、产地香、季节香", "C": "春茶、夏暑茶、秋茶之分", "D": "茶类香、地域香、附加香"}, "answer": "D", "explanation": "", "id": 12, "global_id": 12}, {"type": "single", "stem": "根据等级评分标准，乌龙茶特级铁观音定为()分。", "options": {"A": "101 分以上", "B": "91-100 分", "C": "81-90分", "D": "71-80 分"}, "answer": "A", "explanation": "", "id": 13, "global_id": 13}, {"type": "single", "stem": "香气清纯爽快，香虽不高，但很幽雅。这类香气可用下列评茶术语描述：()", "options": {"A": "清高", "B": "清香", "C": "清爽", "D": "鲜爽"}, "answer": "B", "explanation": "", "id": 14, "global_id": 14}, {"type": "single", "stem": "茶叶若受到光照的影响，色素和酯类等物质将会产生光氧化反应。特别是在 受紫外线影响时，引起茶叶中一些芳香物质发生反应，产生日晒味，导致名优茶 香气、色泽的劣变。因此，在生产与贮藏过程中()", "options": {"A": "不能被光照", "B": "生产时不能被光照", "C": "贮藏时不能被光照", "D": "弱光不影响"}, "answer": "A", "explanation": "", "id": 15, "global_id": 15}, {"type": "single", "stem": "茶叶审评室宜设在()。", "options": {"A": "闹市区；", "B": "交通要道旁；", "C": "娱乐场所旁；", "D": "城郊结合区。"}, "answer": "D", "explanation": "", "id": 16, "global_id": 16}, {"type": "single", "stem": "名优茶的特点是产区生态环境优越，(),加工工艺精。", "options": {"A": "茶树品种优良", "B": "知名度广", "C": "包装精美", "D": "品质优异"}, "answer": "A", "explanation": "", "id": 17, "global_id": 17}, {"type": "single", "stem": "普洱毛茶的等级划分正确的是()。", "options": {"A": "五级十等", "B": "特，一至十级", "C": "六级十二级", "D": "特，一至十二级"}, "answer": "B", "explanation": "", "id": 18, "global_id": 18}, {"type": "single", "stem": "在以同一原料为基础，根据消费者特点在产品开发上可采用()策略。()", "options": {"A": "同一产品多能化", "B": "名优产品多样化", "C": "产品系列化", "D": "产品特殊化"}, "answer": "C", "explanation": "", "id": 19, "global_id": 19}, {"type": "single", "stem": "乌龙茶香气的品质系数为()", "options": {"A": "30.%", "B": "25.%", "C": "20.%", "D": "10.%"}, "answer": "A", "explanation": "", "id": 20, "global_id": 20}, {"type": "single", "stem": "原料较粗老的杀青叶揉捻时， 一般采用()", "options": {"A": "热揉", "B": "冷揉", "C": "揉捻时间短", "D": "不加压"}, "answer": "A", "explanation": "", "id": 21, "global_id": 21}, {"type": "single", "stem": "汤色审评，茶汤正常色应区别()", "options": {"A": "明亮、晦暗、混浊", "B": "色度、亮度、浑浊度", "C": "浓淡、深浅", "D": "金黄、橙黄、清黄"}, "answer": "A", "explanation": "", "id": 22, "global_id": 22}, {"type": "single", "stem": "旗枪属于()类绿茶。", "options": {"A": "长炒青", "B": "圆炒青", "C": "扁炒青", "D": "蒸 青"}, "answer": "C", "explanation": "", "id": 23, "global_id": 23}, {"type": "single", "stem": "茶叶堆闷变质或做青时间长会产生()。", "options": {"A": "酸馊味", "B": "闷黄味", "C": "红闷味", "D": "焦烟味"}, "answer": "A", "explanation": "", "id": 24, "global_id": 24}, {"type": "single", "stem": "为防止商品茶变质，仓库保管，相对湿度最好控制在()。", "options": {"A": "30% 以下", "B": "45-50%", "C": "60%", "D": "65-70%"}, "answer": "B", "explanation": "", "id": 25, "global_id": 25}, {"type": "single", "stem": "石亭绿以“三绿三香”著称，其香气带()", "options": {"A": "兰花香花果香月季花", "B": "栀子香桂花香岩韵", "C": "杏仁香绿豆香兰花香", "D": "栗吞青香海藻香"}, "answer": "C", "explanation": "石亭绿以其“三绿三香”而闻名，其中香气带有杏仁香、绿豆香和兰花香。 因此，选项C 是正确的。", "id": 26, "global_id": 26}, {"type": "single", "stem": ".适合嗅香气的温度是()。", "options": {"A": "30", "B": "45.--55", "C": "55.--60", "D": "60.以上。"}, "answer": "B", "explanation": "答案解析：在嗅香气时，温度会影响香气分子的挥发和释放，从而影响我 们对香气的感知。 一般来说，温度过高或过低都会影响嗅觉的灵敏度和准确性。 当温度较低时，香气分子的挥发速度较慢，可能导致我们难以充分感知香气的细 节和复杂度。而当温度过高时，香气分子的挥发速度过快，可能会使香气变得过 于浓烈或失去原本的层次感。实验表明，在45.-55.度之间的温度范围内，香气 分子的挥发速度和释放程度较为适宜，能够让人更好地感知和辨别香气的特点。 因此，选项B 是正确的答案。", "id": 27, "global_id": 27}, {"type": "single", "stem": "审评绿茶时其投叶量为5g, 请问其应用()柱形杯。", "options": {"A": "100ml", "B": "110ml", "C": "150ml"}, "answer": "C", "explanation": "审评绿茶时，通常使用一定规格的杯具来盛装茶叶和冲泡。根据题目中给 出的投叶量(5g), 通常应用150ml 的柱形杯。因此，答案为C。", "id": 28, "global_id": 28}, {"type": "single", "stem": "下列()有碍于评茶的准确性()", "options": {"A": "茶类香", "B": "品种香", "C": "地域香", "D": "附加香"}, "answer": "D", "explanation": "", "id": 29, "global_id": 29}, {"type": "single", "stem": "主评未评出优次时，副评()", "options": {"A": "不宜穿插参与评茶", "B": "邀请第三者复评", "C": "与主评评议", "D": "主持评茶"}, "answer": "A", "explanation": "", "id": 30, "global_id": 30}, {"type": "single", "stem": "名优绿茶外形主要看()()", "options": {"A": "色泽、造型", "B": "色泽、嫩度", "C": "色泽、整碎", "D": "条索、色泽"}, "answer": "A", "explanation": "", "id": 31, "global_id": 31}, {"type": "single", "stem": "以下关于白毛茶各级香气，滋味特征描述错误的是()。", "options": {"A": "特级香气鲜嫩，滋味鲜爽、浓厚", "B": "一级香气鲜嫩，滋味鲜爽、浓厚、清甜、毫味重", "C": "二级香气鲜纯，味鲜厚尚清甜", "D": "三级香气纯正，滋味鲜爽、浓厚"}, "answer": "D", "explanation": "", "id": 32, "global_id": 32}, {"type": "single", "stem": "玉绿茶属于()类绿茶。", "options": {"A": "长炒青", "B": "圆炒青", "C": "扁炒青", "D": "蒸青"}, "answer": "D", "explanation": "", "id": 33, "global_id": 33}, {"type": "single", "stem": "名优绿茶的形态多姿多彩，外形审评时尤其要注意()。", "options": {"A": "造型、色泽", "B": "造型、色泽、匀度", "C": "造型、色泽、匀度、整碎度", "D": "造型、色泽、匀度、整碎度以及应有的特色"}, "answer": "D", "explanation": "", "id": 34, "global_id": 34}, {"type": "single", "stem": "按福建省乌龙茶审评方法标准，乌龙茶评茶杯碗应为：()", "options": {"A": "150ml 精茶杯碗", "B": "200ml 毛茶杯碗", "C": "250ml 毛茶杯碗", "D": "110ml 杯碗"}, "answer": "D", "explanation": "", "id": 35, "global_id": 35}, {"type": "single", "stem": "不同的名优绿茶对内质的要求不同，其中君山银针的品质要求()。", "options": {"A": "毫香显露，滋味鲜浓，汤色碧绿", "B": "香气幽雅清高，滋味甘鲜醇和，汤色碧绿黄莹", "C": "香气馥郁若兰花香，滋味鲜醇甘甜，汤色淡黄明亮", "D": "香气清鲜，滋味甘浓鲜爽，汤色杏黄清澈"}, "answer": "D", "explanation": "", "id": 36, "global_id": 36}, {"type": "single", "stem": "评茶室要求干燥，因此不宜()。", "options": {"A": "设在楼上", "B": "地面用多孔板架空", "C": "增设除湿机", "D": "透光窗下种植乔木树种"}, "answer": "D", "explanation": "", "id": 37, "global_id": 37}, {"type": "single", "stem": "评茶时，凡遇感冒鼻塞，适宜采用()解除。", "options": {"A": "“滴鼻净”开窍", "B": "用鼻通开窍", "C": "开水熏吸", "D": "戴口罩"}, "answer": "C", "explanation": "", "id": 38, "global_id": 38}, {"type": "single", "stem": ".冬天评茶，汤色易变的原因是()。", "options": {"A": "天气变冷", "B": "空气清新", "C": "环境干燥", "D": "较少噪声"}, "answer": "A", "explanation": "", "id": 39, "global_id": 39}, {"type": "single", "stem": "白牡丹的外形感官品质特征是()。", "options": {"A": "芽针肥壮、匀齐", "B": "芽叶连枝叶成朵", "C": "芽针瘦长", "D": "叶态紧卷"}, "answer": "B", "explanation": "", "id": 40, "global_id": 40}, {"type": "single", "stem": "评茶人员对茶叶的评判结果正确与否，不仅影响到企业的()还会影响到企 业的声誉。", "options": {"A": "组织形象", "B": "公众形象", "C": "经济效益", "D": "经济基础"}, "answer": "C", "explanation": "", "id": 41, "global_id": 41}, {"type": "single", "stem": "叶底有()、红梗红叶、青张、花杂是绿茶常见弊病之一。", "options": {"A": "红褐", "B": "黄褐", "C": "暗褐", "D": "褐色"}, "answer": "C", "explanation": "根据题干描述，叶底出现红梗红叶、青张、花杂等状况是绿茶的常见弊病 之一。因此，选项C “暗褐”是正确答案。", "id": 42, "global_id": 42}, {"type": "single", "stem": "()名茶品质优异，号称“吓煞人香”。", "options": {"A": "武夷肉桂；", "B": "黄金桂；", "C": "东方美人；", "D": "洞庭碧螺春。"}, "answer": "D", "explanation": "", "id": 43, "global_id": 43}, {"type": "single", "stem": "要想将茶叶含水量保持在60%以下，储藏环境相对湿度必须控制在()以 下 。", "options": {"A": "70%;", "B": "60%;", "C": "40%;", "D": "30%。"}, "answer": "D", "explanation": "", "id": 44, "global_id": 44}, {"type": "single", "stem": "审评室宜建在()。", "options": {"A": "山坡", "B": "地势干燥", "C": "闹市区", "D": "养猪旁"}, "answer": "B", "explanation": "", "id": 45, "global_id": 45}, {"type": "single", "stem": "茶茶叶中含量最高的三类有机物是()这些也就是茶叶产量构成物质。", "options": {"A": "糖类、多酚类和脂类", "B": "蛋白质、糖类和多酚类", "C": "多酚类、生物碱和氨基酸", "D": "蛋白质、多酚类和芳香物质"}, "answer": "B", "explanation": "茶茶叶中含量最高的三类有机物主要是蛋白质、糖类和多酚类物质。这些 物质构成了茶叶的产量和构成成分。蛋白质是构成细胞膜的重要成分，多酚类物 质具有抗氧化、抗炎、抗菌等多种生理作用，而糖类则是人体能量来源之一。因 此，选项B是正确的答案。", "id": 46, "global_id": 46}, {"type": "single", "stem": "经市场调查，发现自己单位的系列产品中缺乏高档产品，根据市场需求变化， 应采用()策略。()", "options": {"A": "主次结合策略", "B": "产品扩充策略", "C": "产品特殊策略", "D": "商标扩展策略"}, "answer": "B", "explanation": "", "id": 47, "global_id": 47}, {"type": "single", "stem": "茶叶感官审评是一项技术性很高的工作，因此职业守则要求评茶人员应()", "options": {"A": "忠于职守，爱岗敬业", "B": "文明经商，微笑服务", "C": "科学严谨，不断进取", "D": "遵纪守法，讲究公德"}, "answer": "C", "explanation": "茶叶感官审评需要评茶人员具备专业的知识和技能，以及严谨的工作态度。 具体来说，评茶人员应该不断学习和提高自己的专业水平，以确保审评结果的准 确性和可靠性。同时，评茶人员还应该遵守职业道德和规范，保持客观公正的态 度，不受外界因素的影响。因此，选项C“科学严谨，不断进取”是正确的答案。 49.茶叶感官审评实验室的最佳温湿度应控制在：() A、10℃—65% B、20℃—70% C、30℃—80% D、30℃—85% 答案：B", "id": 48, "global_id": 48}, {"type": "single", "stem": "茉莉花茶具有品质特征()。", "options": {"A": "馥郁芬芳，鲜灵甘甜", "B": "浓厚强烈，滋味甘甜", "C": "芬芳浓郁，鲜爽甘甜", "D": "味厚香重，余味浓烈"}, "answer": "A", "explanation": "", "id": 49, "global_id": 49}, {"type": "single", "stem": "如果评比样的叶底嫩度不够令人满意，则最合适的评茶术语应为：()", "options": {"A": "尚嫩", "B": "稍嫩", "C": "欠嫩", "D": "尚粗老"}, "answer": "C", "explanation": "", "id": 50, "global_id": 50}, {"type": "single", "stem": "()适用于描述绿茶而不宜用于乌龙茶。", "options": {"A": "毫香", "B": "鲜灵", "C": "纯和", "D": "清高"}, "answer": "A", "explanation": "", "id": 51, "global_id": 51}, {"type": "single", "stem": "下列标准代号哪一个属于农业部推荐性标准?()", "options": {"A": "NY/T5018—2001", "B": "GB11767—1989", "C": "GB/T18795—2002", "D": "NY5199—20025"}, "answer": "A", "explanation": "", "id": 52, "global_id": 52}, {"type": "single", "stem": "六安瓜片主销() 武汉、重庆 港、澳地区", "options": {"A": "", "B": "宁、沪、杭", "C": "", "D": "日本"}, "answer": "C", "explanation": "", "id": 53, "global_id": 53}, {"type": "single", "stem": "烘青茶坯加工级别标准样分为()。", "options": {"A": "特级一至三级", "B": "特一至五级", "C": "茶芯茶片", "D": "一至六级茶芯茶片"}, "answer": "D", "explanation": "烘青茶坯加工级别标准样分为一至六级茶芯茶片，所以选项D是正确的。 56.根据茶汤汤色易变原则，在()内观察汤色较为准确。 A、3.min B、5.min C 、10.min D 、15.min 答案：C 解 析 ： 在茶叶冲泡过程中，为了准确地观察和记录茶汤的颜色和品质，需要有一定的时 间来让茶汤完全浸泡并变色。一般来说，通过实验和研究，确定了一个较为准确 的观察时间，即冲泡后的第10分钟。", "id": 54, "global_id": 54}, {"type": "single", "stem": "茶叶做青阶段产生红梗红叶的原因是()。()", "options": {"A": "茶坯堆积过久，发酵过度", "B": "杀青叶温度过低", "C": "初包揉，叶子在茶巾内时间过长", "D": "鲜叶堆积过久，堆温过高"}, "answer": "A", "explanation": "", "id": 55, "global_id": 55}, {"type": "single", "stem": "根据黄金桂品种的特点，宜采用()做青技术。", "options": {"A": "轻晒轻摇，发酵稍轻；", "B": "轻晒重摇，发酵稍轻；", "C": "重晒轻摇，发酵充分；", "D": "重晒重摇，发酵充足。"}, "answer": "A", "explanation": "", "id": 56, "global_id": 56}, {"type": "single", "stem": "乌龙茶评茶计价如外形评四等，内质评三等，应以()计价。", "options": {"A": "二等", "B": "三等", "C": "四等", "D": "五等"}, "answer": "B", "explanation": "", "id": 57, "global_id": 57}, {"type": "single", "stem": "()是职业道德的基本要求()", "options": {"A": "爱岗敬业", "B": "诚实守信", "C": "办事公道", "D": "服务群众"}, "answer": "A", "explanation": "", "id": 58, "global_id": 58}, {"type": "single", "stem": "圆炒青按形态分为()花色品种。 珠茶特级、一至五级", "options": {"A": "", "B": "雨茶、秀眉、贡熙", "C": "珠茶、秀眉、碎茶", "D": "珠茶、雨茶、秀眉、茶末"}, "answer": "D", "explanation": "圆炒青是茶叶的一种品种，其按形态可分为珠茶、雨茶、秀眉和茶末等花 色品种。因此，选项D 是正确的答案。", "id": 59, "global_id": 59}, {"type": "single", "stem": "眉茶的精制加工采用的毛茶拼配付制方式是()。", "options": {"A": "单级拼和，交叉付制，多级回收", "B": "多级拼和，多级付制，单级回收", "C": "单级拼和，阶梯式付制", "D": "单级拼和，单级付制"}, "answer": "A", "explanation": "", "id": 60, "global_id": 60}, {"type": "single", "stem": "审评绿茶，发现叶底叶脉红变，其产生的原因是()", "options": {"A": "杀青温度过高", "B": "杀青温度不足", "C": "鲜叶保鲜不当", "D": "揉捻不足"}, "answer": "B", "explanation": "", "id": 61, "global_id": 61}, {"type": "single", "stem": ".常用“扁平光滑”描述()扁直平坦光洁平滑的外形。", "options": {"A": "旗枪", "B": "大方", "C": "西湖龙井", "D": "浙江龙井"}, "answer": "C", "explanation": "", "id": 62, "global_id": 62}, {"type": "single", "stem": ".有下列()的人员不适合当评茶员", "options": {"A": "口才较差", "B": "无传染病", "C": "色盲", "D": "容貌一般"}, "answer": "C", "explanation": "", "id": 63, "global_id": 63}, {"type": "single", "stem": "安溪铁观音具有独特幽香岩韵属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "地域香", "D": "附加香"}, "answer": "C", "explanation": "", "id": 64, "global_id": 64}, {"type": "single", "stem": "高级茶最理想的贮藏方法是()。()", "options": {"A": "灰藏法", "B": "抽气充氮", "C": "冷柜", "D": "仓库贮存"}, "answer": "C", "explanation": "", "id": 65, "global_id": 65}, {"type": "single", "stem": "乌龙茶具有特殊的“秋香”属于()。", "options": {"A": "品种香", "B": "季节香", "C": "产地香", "D": "茶类香"}, "answer": "B", "explanation": "乌龙茶具有特殊的“秋香”属于季节香，即茶叶在特定的季节会呈现出特 定的香气，这是茶叶生长和自然环境等因素综合作用的结果。因此，选项B 是正 确的答案。", "id": 66, "global_id": 66}, {"type": "single", "stem": "以下()名茶品质优异，号称“吓煞人香”。", "options": {"A": "武夷肉桂", "B": "黄金桂", "C": "东方美人", "D": "洞庭碧螺春"}, "answer": "D", "explanation": "", "id": 67, "global_id": 67}, {"type": "single", "stem": "某茶厂从199.6.—200.0.年茶叶的销售量分别为8..97.t8..36.t8..13.t9.. 98.t8..7.t, 试用移动平均法预测200.1.年销售量为()", "options": {"A": "8..15.t", "B": "8..52.t", "C": "8..83.t", "D": "9..01.t"}, "answer": "C", "explanation": "移动平均法是一种常用的时间序列预测方法，可以用于预测未来趋势。根 据题中给出的数据，可以计算出连续5个时间点的销售量平均值，即(8+8.36+", "id": 68, "global_id": 68}, {"type": "single", "stem": "某样标签上标明K110,问此茶样是()。()", "options": {"A": "铁观音", "B": "色种", "C": "黄金桂", "D": "观音细茶"}, "answer": "A", "explanation": "", "id": 69, "global_id": 69}, {"type": "single", "stem": "名优绿茶的汤色、叶底以()为好。", "options": {"A": "嫩绿", "B": "黄绿", "C": "黄暗", "D": "暗褐"}, "answer": "A", "explanation": "", "id": 70, "global_id": 70}, {"type": "single", "stem": "根据舌的生理特点，舌后部两侧对()最敏感。", "options": {"A": "鲜味", "B": "酸味", "C": "咸味", "D": "涩味"}, "answer": "B", "explanation": "", "id": 71, "global_id": 71}, {"type": "single", "stem": "每个审评因子都()反映着品质的几个特征。", "options": {"A": "汇聚", "B": "相应", "C": "集中", "D": "综合"}, "answer": "D", "explanation": "", "id": 72, "global_id": 72}, {"type": "single", "stem": "颗粒型乌龙茶审评浸泡时间为()分钟。", "options": {"A": "2", "B": "4", "C": "5", "D": "6"}, "answer": "D", "explanation": "", "id": 73, "global_id": 73}, {"type": "single", "stem": "做青过程中有()", "options": {"A": "发酵作用", "B": "没有发酵作用", "C": "杀青作用", "D": "钝化酶活性作用"}, "answer": "A", "explanation": "", "id": 74, "global_id": 74}, {"type": "single", "stem": "龙井长叶为()的茶树良种。()", "options": {"A": "无性系、灌木型、中叶类、特早生种", "B": "无性系、灌木型、中叶类、早生种", "C": "无性系、灌木型、中叶类、中生种", "D": "无性系、灌木型、中叶类、晚生种"}, "answer": "B", "explanation": "", "id": 75, "global_id": 75}, {"type": "single", "stem": "评茶人员职业道德要求评茶人员熟练掌握茶叶感官审评的()和规则。", "options": {"A": "手法", "B": "标准", "C": "方法", "D": "程序"}, "answer": "C", "explanation": "", "id": 76, "global_id": 76}, {"type": "single", "stem": "来样标签上标明S100., 问此茶样是()。", "options": {"A": "铁观音", "B": "色种", "C": "黄金桂", "D": "观音细茶。EG"}, "answer": "B", "explanation": "", "id": 77, "global_id": 77}, {"type": "single", "stem": "肉桂名茶具有独特的姜味或桂皮香属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "产地香", "D": "季节香"}, "answer": "A", "explanation": "", "id": 78, "global_id": 78}, {"type": "single", "stem": ".经市场调查，发现自己单位的系列产品中缺乏高档产品，根据市场需求变化， 应采用 ()策略。", "options": {"A": "主次结合策略", "B": "产品扩充策略", "C": "产品特殊策略", "D": "商标扩展策略。"}, "answer": "B", "explanation": "", "id": 79, "global_id": 79}, {"type": "single", "stem": "香气审评，品种香应注意区别()。", "options": {"A": "高山低山洲地之别", "B": "品种香产地香季节香", "C": "春茶夏暑茶秋茶之分", "D": "茶类香地域香附加香"}, "answer": "C", "explanation": "", "id": 80, "global_id": 80}, {"type": "single", "stem": "()名茶颇具特色，有“金镶玉”之美称。", "options": {"A": "君山银针", "B": "蒙顶黄芽", "C": "黄金桂", "D": "大红袍"}, "answer": "A", "explanation": "", "id": 81, "global_id": 81}, {"type": "single", "stem": "品质特点“外形完整色泽翠绿，香气滋味清爽鲜醇，汤色、叶底嫩绿”属于 ()名优绿茶", "options": {"A": "蒸青型名茶", "B": "烘青型名茶", "C": "炒青型名茶", "D": "烘炒型名茶"}, "answer": "D", "explanation": "", "id": 82, "global_id": 82}, {"type": "single", "stem": "香气审评，纯正香气注意区别()()", "options": {"A": "高山、低山、洲地之别", "B": "品种香、产地香、季节香", "C": "春茶、夏暑茶、秋茶之分", "D": "茶类香、地域香、附加香"}, "answer": "D", "explanation": "", "id": 83, "global_id": 83}, {"type": "single", "stem": "茶叶分类来看，茉莉花茶是：()", "options": {"A": "初制茶", "B": "深加工茶", "C": "精制茶", "D": "再加工茶"}, "answer": "D", "explanation": "", "id": 84, "global_id": 84}, {"type": "single", "stem": "绿茶长条茶条索以紧直，有锋苗的为好，松扁、钩曲、短饨的为差，以下不 属于此类的是()。", "options": {"A": "长炒青", "B": "烘青", "C": "珠茶", "D": "半烘炒茶"}, "answer": "C", "explanation": "", "id": 85, "global_id": 85}, {"type": "single", "stem": "下列()有碍于评茶室空气新鲜。", "options": {"A": "增设气窗；", "B": "落水管设盛水弯头；", "C": "地板打蜡；", "D": "远离实验室。"}, "answer": "C", "explanation": "", "id": 86, "global_id": 86}, {"type": "single", "stem": "蒸青绿茶香气忌()。", "options": {"A": "海藻香；", "B": "栗香；", "C": "清香；", "D": "带“青”。"}, "answer": "B", "explanation": "", "id": 87, "global_id": 87}, {"type": "single", "stem": "()策略是企业市场营销活动的支柱和基石。", "options": {"A": "产品", "B": "服务", "C": "价格", "D": "销售"}, "answer": "A", "explanation": "", "id": 88, "global_id": 88}, {"type": "single", "stem": "下列哪一种绿茶，在加工过程中其干燥工序是采用百分之百全炒干的方式。()", "options": {"A": "黄山毛峰", "B": "碧螺春茶", "C": "龙井茶", "D": "信阳毛尖茶"}, "answer": "C", "explanation": "", "id": 89, "global_id": 89}, {"type": "single", "stem": "外形色泽“青翠碧绿而有光泽”的特征用下列评语描述：()", "options": {"A": "苍绿", "B": "深绿", "C": "翠绿", "D": "嫩绿"}, "answer": "C", "explanation": "", "id": 90, "global_id": 90}, {"type": "single", "stem": "工夫红茶要求形状为()。", "options": {"A": "短钝轻飘", "B": "松扁短钝", "C": "紧实圆直", "D": "松扁弯曲"}, "answer": "D", "explanation": "", "id": 91, "global_id": 91}, {"type": "single", "stem": "下列术语，()不属于对样评语。", "options": {"A": "符合", "B": "稍高", "C": "醇厚", "D": "稍低"}, "answer": "C", "explanation": "", "id": 92, "global_id": 92}, {"type": "single", "stem": "《食品标签通用标准》中对食品标签的位置有所规定，具体规定符合下列：()", "options": {"A": "标签不得与包装容器分开", "B": "标签放在包装容器旁边", "C": "标签可与包装容器分开", "D": "标签应与说明书在一起"}, "answer": "A", "explanation": "", "id": 93, "global_id": 93}, {"type": "single", "stem": "碧螺春名茶内销市场以()", "options": {"A": "东北三省", "B": "京津沪", "C": "宁沪杭", "D": "港澳地区"}, "answer": "B", "explanation": "", "id": 94, "global_id": 94}, {"type": "single", "stem": "以下是用来描述二级工夫红茶的滋味的是()。", "options": {"A": "鲜醇", "B": "甘醇", "C": "醇厚", "D": "尚爽"}, "answer": "A", "explanation": "", "id": 95, "global_id": 95}, {"type": "single", "stem": "茶汤“起釉”的原因是()", "options": {"A": "泡茶用水含有Fe3+", "B": "茶叶茸毛含量多", "C": "灰尘含量多", "D": "制作过程污染机油"}, "answer": "A", "explanation": "", "id": 96, "global_id": 96}, {"type": "single", "stem": "茉莉花茶出现透兰的原因有()。", "options": {"A": "打底的白兰花用量减少", "B": "打底的白兰花用量增加", "C": "窨花时间短", "D": "窨花次数少"}, "answer": "B", "explanation": "", "id": 97, "global_id": 97}, {"type": "single", "stem": "绿茶的季别茶品质特征较明显，与夏秋茶相比，春茶的外形特点是()。()", "options": {"A": "紧结", "B": "锋苗多", "C": "身骨重实", "D": "都是"}, "answer": "D", "explanation": "", "id": 98, "global_id": 98}, {"type": "single", "stem": "乌龙茶茶审评第二次浸泡时间为()分钟。", "options": {"A": "2", "B": "3", "C": "4", "D": "5"}, "answer": "B", "explanation": "", "id": 99, "global_id": 99}, {"type": "single", "stem": "外形特征“片状带筋”属于秀眉()级。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三级"}, "answer": "B", "explanation": "", "id": 100, "global_id": 100}, {"type": "single", "stem": "茶号“8147”代表()绿茶贸易标准样。", "options": {"A": "雨茶一级", "B": "雨茶二级", "C": "秀眉特级", "D": "秀眉一级"}, "answer": "A", "explanation": "", "id": 101, "global_id": 101}, {"type": "single", "stem": "乌龙茶汤色的品质系数(权数)为()。", "options": {"A": "30%", "B": "25%", "C": "5%", "D": "只作参考"}, "answer": "C", "explanation": "乌龙茶的汤色品质系数(权数)通常为5%,这意味着汤色的品质在乌龙 茶的整体品质评价中占据较小的权重。这个数值仅供参考，具体的权数可能会因 不同的评价标准和生产工艺而略有差异。", "id": 102, "global_id": 102}, {"type": "single", "stem": "下列术语，()不属于等级评语。", "options": {"A": "稍低", "B": "浓郁", "C": "清高", "D": "馥郁"}, "answer": "A", "explanation": "等级评语通常用于茶叶等食品的品质评价，术语如“浓郁”、“清高”和 “馥郁”等都是常用的等级评语。而“稍低”这个术语不属于等级评语，因为它 表示的是品质的相对较低水平，而不是对茶叶品质的正面评价。因此，选项A 是正确答案。", "id": 103, "global_id": 103}, {"type": "single", "stem": "白毫银针茶加工是将茶芽摊在通风阴处或微弱日光下，萎凋至含水量20%一 30%时，再放在烈日下晒至全干或低温烘干(政和制法)。烘干的温度为：()", "options": {"A": "40℃—50℃", "B": "50℃—60℃", "C": "60℃—70℃", "D": "70℃—80℃"}, "answer": "A", "explanation": "", "id": 104, "global_id": 104}, {"type": "single", "stem": "外形特征“细嫩、紧直，尚嫩绿”属于蒸青绿茶()级。", "options": {"A": "EE 级", "B": "E 级", "C": "S级", "D": "一级"}, "answer": "A", "explanation": "", "id": 105, "global_id": 105}, {"type": "single", "stem": "碧螺春名茶内销市场以()为主。", "options": {"A": "东北三省", "B": "京津沪", "C": "宁杭沪", "D": "港澳地区"}, "answer": "B", "explanation": "", "id": 106, "global_id": 106}, {"type": "single", "stem": ".随着照明度增加，视觉疲劳下降，照明度在()以下效果最佳。", "options": {"A": "370.勒克", "B": "120.0. 勒克", "C": "130.0. 勒克", "D": "150.0. 勒克。"}, "answer": "B", "explanation": "", "id": 107, "global_id": 107}, {"type": "single", "stem": "茶叶标准建立了以()为主体，地方标准和企业标准为补充的标准体系。", "options": {"A": "国家标准、国际标准", "B": "国际标准、行业标准", "C": "国家标准、行业标准", "D": "家标准、实物标准"}, "answer": "C", "explanation": "在我国，标准体系中是以国家标准和行业标准为主体来构建的，同时地方 标准和企业标准作为补充。在茶叶领域也不例外，国家标准和行业标准对茶叶的 质量、规格等方面进行规范和指导。而国际标准虽然也有重要作用，但通常是在 国际贸易等特定情境下被重点参考，并非主体。实物标准更多的是作为一种具体 参照，也不是标准体系的主体部分。所以答案选C。", "id": 108, "global_id": 108}, {"type": "single", "stem": ".洞庭碧螺春香气青香持久带()", "options": {"A": "兰花香", "B": "花果香", "C": "栗香", "D": "甜香。"}, "answer": "B", "explanation": "", "id": 109, "global_id": 109}, {"type": "single", "stem": "审评绿茶，发现叶底叶缘红变，其产生的原因是()", "options": {"A": "杀青温度过高", "B": "杀青温度不足", "C": "鲜叶保鲜不当", "D": "揉捻不足"}, "answer": "C", "explanation": "审评绿茶时，发现叶底叶缘红变，可能是由于鲜叶保存不当，导致其受潮 或受热而产生变化。因此，选项C“鲜叶保鲜不当”是正确的答案。", "id": 110, "global_id": 110}, {"type": "single", "stem": "审评香气，冬天要求要快的原因是()", "options": {"A": "温度较低", "B": "环境干燥", "C": "天高气爽", "D": "光线较弱"}, "answer": "A", "explanation": "", "id": 111, "global_id": 111}, {"type": "single", "stem": "品质特征为白色茸毛多，汤色浅淡或浅杏黄的是()。()", "options": {"A": "绿茶", "B": "红茶", "C": "黄茶", "D": "白茶"}, "answer": "D", "explanation": "对于这道题目，我们需要根据茶叶的品质特征来判断其种类。A.绿茶：通 常具有清汤绿叶的品质特点，茶汤颜色为浅绿或黄绿，与题目中描述的“白色茸 毛多，汤色浅淡或浅杏黄”不符。B.红茶：红茶的茶汤颜色通常为红色或深红色， 与题目描述不符。C.黄茶：黄茶在加工过程中经过闷黄，但其茶汤颜色并非浅淡 或浅杏黄，而是呈现黄亮或深黄，同样与题目描述不符。D.白茶：白茶以其满披 白毫、汤色清淡、味鲜醇、有毫香的特点著称。特别是白毫银针等高级白茶，其 芽头肥壮，茸毛密披，色泽银白，汤色浅淡或浅杏黄，香气清鲜，滋味醇和，与 题目描述完全吻合。因此，根据茶叶的品质特征，正确答案是D, 即白茶。", "id": 112, "global_id": 112}, {"type": "single", "stem": "以下属于二级乌龙茶外形术语的是()。", "options": {"A": "尚紧实", "B": "较壮结", "C": "壮结", "D": "尚壮实"}, "answer": "C", "explanation": "", "id": 113, "global_id": 113}, {"type": "single", "stem": "加工标准样是精制加工过程中产品加工参照的依据，加工标准样的换配一般 经过多少年换一次。()", "options": {"A": "1-2 年", "B": "2-3 年", "C": "3-4 年", "D": "4-5 年"}, "answer": "C", "explanation": "", "id": 114, "global_id": 114}, {"type": "single", "stem": "办事公道是人民对每个从业者的基本要求，因此职业守则要求评茶员应()", "options": {"A": "遵纪守法，文明经商", "B": "文明经商，微笑服务", "C": "注重调查，实事求是", "D": "服务群众，热情周到"}, "answer": "C", "explanation": "", "id": 115, "global_id": 115}, {"type": "single", "stem": "湿评台台面光洁，为()色，无杂异气味。", "options": {"A": "白", "B": "奶黄", "C": "黑", "D": "淡咖啡"}, "answer": "A", "explanation": "", "id": 116, "global_id": 116}, {"type": "single", "stem": "抽气充氮是保管茶叶较先进的方法，问小包装应用()包装。", "options": {"A": "聚乙烯袋；", "B": "聚脂聚乙烯袋；", "C": "聚脂铝箔聚乙烯袋；", "D": "铝箔袋。"}, "answer": "C", "explanation": "", "id": 117, "global_id": 117}, {"type": "single", "stem": "香气审评，茶类香应注意区别()。", "options": {"A": "高山、低山、洲地之别", "B": "品种香、产地香、季节香", "C": "春茶、夏暑茶、秋茶之分", "D": "地域香与附加香"}, "answer": "B", "explanation": "", "id": 118, "global_id": 118}, {"type": "single", "stem": "名优绿茶外形项目品质系数(权数)为()。", "options": {"A": "30%", "B": "25%", "C": "15%", "D": "10%"}, "answer": "A", "explanation": "", "id": 119, "global_id": 119}, {"type": "single", "stem": "根据等级评分标准，乌龙茶一级铁观音定为()分。", "options": {"A": "101 分以上", "B": "91-100 分", "C": "81-90分", "D": "71-80分"}, "answer": "B", "explanation": "", "id": 120, "global_id": 120}, {"type": "single", "stem": "黄茶按鲜叶老嫩不同，分为()三大类。", "options": {"A": "黄芽茶、黄小茶、黄大茶", "B": "蒙顶黄茶、黄大茶、太平猴魁", "C": "黄小茶、霍山黄芽、君山银针", "D": "黄大茶、蒙顶黄茶、霍山黄大茶"}, "answer": "A", "explanation": "", "id": 121, "global_id": 121}, {"type": "single", "stem": "茶叶中的多酚类、()、酯类和芳香物质，在一定条件下，均可氧化。", "options": {"A": "矿物质", "B": "叶绿素", "C": "维生素", "D": "果胶"}, "answer": "B", "explanation": "", "id": 122, "global_id": 122}, {"type": "single", "stem": "常用“苹果绿”来描述()外形汤色叶底色泽。", "options": {"A": "西湖龙井", "B": "齐山名片", "C": "天山绿茶", "D": "顾渚紫笋"}, "answer": "A", "explanation": "", "id": 123, "global_id": 123}, {"type": "single", "stem": "外形特征“色枯较空匀状”属于贡熙()级。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三级"}, "answer": "D", "explanation": "根据贡熙茶叶的外形特征描述“色枯较空匀状”,这符合三级茶叶的外观 特征，因此答案为D。", "id": 124, "global_id": 124}, {"type": "single", "stem": "小种红茶的松烟香或桂圆香属于()。", "options": {"A": "茶类香", "B": "品种香", "C": "地域香", "D": "附加香"}, "answer": "D", "explanation": "小种红茶是一种特定的茶类，其特有的香气包括松烟香或桂圆香，这些香 气是通过特定的加工工艺和茶叶品种形成的，属于附加香。因此，选项D 是正确 的答案 。", "id": 125, "global_id": 125}, {"type": "single", "stem": "名优绿茶的基本特征是三“绿”即干茶色泽()。", "options": {"A": "翠绿", "B": "碧绿", "C": "嫩绿", "D": "墨绿"}, "answer": "A", "explanation": "", "id": 126, "global_id": 126}, {"type": "single", "stem": "造成工夫红茶汤色红暗的原因是()。", "options": {"A": "菱凋过度", "B": "发酵过度", "C": "揉捻过度", "D": "都是"}, "answer": "D", "explanation": "", "id": 127, "global_id": 127}, {"type": "single", "stem": "特级工夫红茶(大叶种)的色泽是()。", "options": {"A": "乌褐欠润", "B": "乌褐润", "C": "乌褐尚润", "D": "乌褐油润"}, "answer": "D", "explanation": "", "id": 128, "global_id": 128}, {"type": "single", "stem": "乌龙茶香气“品种特征明显，花香浓郁，香气优雅纯正”是描述()。", "options": {"A": "一级", "B": "二级", "C": "三级", "D": "四级"}, "answer": "A", "explanation": "", "id": 129, "global_id": 129}, {"type": "single", "stem": "()名茶极品称为“齐山名片”", "options": {"A": "安吉白片", "B": "三角片", "C": "六安瓜片", "D": "金山翠芽"}, "answer": "C", "explanation": "", "id": 130, "global_id": 130}, {"type": "single", "stem": "为保评茶室干燥，可以()", "options": {"A": "地板打蜡", "B": "不能使用除湿机", "C": "地板用多孔板架空地板", "D": "透光窗种植乔木树种"}, "answer": "C", "explanation": "", "id": 131, "global_id": 131}, {"type": "single", "stem": "品质特点“外形细紧，色泽绿润，香气高锐，滋味鲜醇，叶底嫩绿”属于() 名优绿茶 炒青型名茶", "options": {"A": "蒸青型名茶", "B": "烘青型名茶", "C": "", "D": "烘炒型名茶"}, "answer": "C", "explanation": "", "id": 132, "global_id": 132}, {"type": "single", "stem": "名优茶要求要()。", "options": {"A": "品质优良", "B": "风格独特", "C": "内涵更深", "D": "品质优良，风格独特，要求更高，内涵更深"}, "answer": "D", "explanation": "", "id": 133, "global_id": 133}, {"type": "single", "stem": "成品茶“脱档”的原因是()。", "options": {"A": "精制茶大小或长短不一", "B": "上中下三段茶比例不当", "C": "外形叶底花杂", "D": "制作过程火温过高"}, "answer": "B", "explanation": "", "id": 134, "global_id": 134}, {"type": "single", "stem": "名优绿茶香气的品质系数(权数)为()。", "options": {"A": "20", "B": "35", "C": "30", "D": "25"}, "answer": "D", "explanation": "", "id": 135, "global_id": 135}, {"type": "single", "stem": "平炒青外形审评主要看()。", "options": {"A": "圆结润度", "B": "色泽整碎", "C": "嫩度净度", "D": "整碎净杂"}, "answer": "A", "explanation": "", "id": 136, "global_id": 136}, {"type": "single", "stem": "名优绿茶内质审评()为主。", "options": {"A": "香气、滋味", "B": "汤色、叶底", "C": "香气、汤色；", "D": "叶底嫩度、色泽。"}, "answer": "D", "explanation": "", "id": 137, "global_id": 137}, {"type": "single", "stem": "香气审评，纯正香气应注意区别()。", "options": {"A": "高山低山洲地之别", "B": "品种香产地香季节香", "C": "春茶夏暑茶秋茶之分", "D": "茶类音地域香与附加香"}, "answer": "D", "explanation": "", "id": 138, "global_id": 138}, {"type": "single", "stem": "乌龙茶审评杯呈倒钟形，其高()mm。", "options": {"A": "76", "B": "65", "D": "55"}, "answer": "C", "explanation": "", "id": 139, "global_id": 139}, {"type": "single", "stem": "黄山毛峰投茶宜采用()方式", "options": {"A": "上投法", "B": "中投法", "C": "下投法", "D": "随意"}, "answer": "B", "explanation": "", "id": 140, "global_id": 140}, {"type": "single", "stem": ".云南红茶具有特殊糖香属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "地域香", "D": "附加香"}, "answer": "C", "explanation": "", "id": 141, "global_id": 141}, {"type": "single", "stem": "下列()品种的品质特征，具有花香清高持久，俗称“透天香”,滋味清醇鲜 爽。", "options": {"A": "黄金桂", "B": "本山", "C": "铁观音", "D": "毛蟹"}, "answer": "A", "explanation": "", "id": 142, "global_id": 142}, {"type": "single", "stem": "在()以下，茶叶褐变现象不会发生，经一年贮存仍保持原有色泽。()", "options": {"A": "0℃", "B": "5℃", "C": "10℃", "D": "15℃"}, "answer": "A", "explanation": "", "id": 143, "global_id": 143}, {"type": "single", "stem": "下列()有碍于评茶室空气新鲜。()", "options": {"A": "增设气窗", "B": "落水管设盛水弯头", "C": "地板打蜡", "D": "远离实验室"}, "answer": "C", "explanation": "", "id": 144, "global_id": 144}, {"type": "single", "stem": "在()以下，茶叶褐变现象不会发生，经一年贮存仍保持原有色泽。", "options": {"A": "0℃", "B": "5℃", "C": "10℃", "D": "15℃"}, "answer": "A", "explanation": "", "id": 145, "global_id": 145}, {"type": "single", "stem": "下列茶叶中，哪些应具有松烟香味()。", "options": {"A": "黄山毛峰", "B": "正山小种", "C": "太平猴魁", "D": "惠明茶"}, "answer": "B", "explanation": "", "id": 146, "global_id": 146}, {"type": "single", "stem": "关于白茶各品类的级别划分错误的是()。", "options": {"A": "白毫银针分为特级、 一级", "B": "白牡丹分为特级、 一级至三级", "C": "贡眉分为特级、 一级至三级", "D": "寿眉特级、一级"}, "answer": "D", "explanation": "", "id": 147, "global_id": 147}, {"type": "single", "stem": "庐山云雾茶外销市场以()为主。", "options": {"A": "日本", "B": "港澳地区及欧美", "C": "非洲", "D": "南美洲"}, "answer": "B", "explanation": "", "id": 148, "global_id": 148}, {"type": "single", "stem": "凤凰单枞具有独特的蜜糖香属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "产地香", "D": "季节香"}, "answer": "A", "explanation": "", "id": 149, "global_id": 149}, {"type": "single", "stem": "肉桂名茶具有独特的姜味或桂皮香属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "产地香", "D": "季节香"}, "answer": "A", "explanation": "", "id": 150, "global_id": 150}, {"type": "single", "stem": "审评室遮光斗在()。()", "options": {"A": "东窗", "B": "南窗", "C": "西窗", "D": "北窗"}, "answer": "D", "explanation": "", "id": 151, "global_id": 151}, {"type": "single", "stem": "不同的名优绿茶对外形的要求不同，其中六安瓜片要求()。", "options": {"A": "针形", "B": "片形", "C": "卷曲形", "D": "珠形"}, "answer": "B", "explanation": "", "id": 152, "global_id": 152}, {"type": "single", "stem": "以下乌龙茶中，()其品质特征具有独特微花浓蜜香味，即“蜜韵”。", "options": {"A": "铁观音", "B": "武夷岩茶", "C": "岭头单丛", "D": "闽北水仙"}, "answer": "C", "explanation": "", "id": 153, "global_id": 153}, {"type": "single", "stem": "常用“扁平光滑”描述()扁直平坦、光洁平滑的外形。", "options": {"A": "旗枪", "B": "大方", "C": "西湖龙井", "D": "浙江龙井"}, "answer": "C", "explanation": "", "id": 154, "global_id": 154}, {"type": "single", "stem": "评茶台的台面板最好不用()板材。", "options": {"A": "柳桉", "B": "檫树", "C": "乌柏", "D": "油松"}, "answer": "D", "explanation": "", "id": 155, "global_id": 155}, {"type": "single", "stem": "水分是茶叶内各种生化成分反应必需的介质和茶叶陈化、霉变的主要因素， 也是微生物繁殖的必要条件。当含水率超过多少时?茶叶存放约6个月时就会产 生陈气。()", "options": {"A": "大于5%", "B": "大于6%", "C": "大于7%", "D": "大于8%"}, "answer": "B", "explanation": "", "id": 156, "global_id": 156}, {"type": "single", "stem": ". ()茶素有“青蒂绿腹红镶边”的美誉。", "options": {"A": "乌龙茶", "B": "红茶", "C": "绿茶", "D": "普洱茶"}, "answer": "A", "explanation": "", "id": 157, "global_id": 157}, {"type": "single", "stem": "()是职业道德的基本要求", "options": {"A": "爱岗敬业", "B": "诚实守信", "C": "办事公道", "D": "服务群众"}, "answer": "A", "explanation": "", "id": 158, "global_id": 158}, {"type": "single", "stem": "品质特点“外箱完整色泽翠绿，香气滋味清爽鲜醇，汤色叶底嫩绿”属于() 名优绿茶。", "options": {"A": "蒸青型名茶", "B": "烘青型名茶", "C": "炒青型名茶", "D": "烘炒型名茶"}, "answer": "C", "explanation": "", "id": 159, "global_id": 159}, {"type": "single", "stem": "名优绿茶外形主要看()", "options": {"A": "色泽、造型", "B": "色泽、嫩度", "C": "色泽、整碎", "D": "条索、色泽"}, "answer": "A", "explanation": "", "id": 160, "global_id": 160}, {"type": "single", "stem": "银毫与特种茉莉花茶一般不采用()。", "options": {"A": "三窨一提", "B": "四窨一提", "C": "五窨一提", "D": "六窨一提"}, "answer": "A", "explanation": "", "id": 161, "global_id": 161}, {"type": "single", "stem": "工夫红茶中，()的精制工艺为：毛茶→干燥→滚筒圆筛(打毛筛)→抖筛(分粗 细)→平筛(分长短)→风选(分轻重)→拣剔(去梗杂)→干燥(清风)→匀堆装箱。", "options": {"A": "本身路", "B": "长身路", "C": "圆身路", "D": "轻身路"}, "answer": "A", "explanation": "工夫红茶的精制工艺中，本身路的毛茶经过干燥后，需要进行滚筒圆筛(打 毛筛)、抖筛(分粗细)、平筛(分长短)等步骤，最后再进行拣剔、干燥和装 箱等步骤。因此，选项A “本身路”是正确答案。", "id": 162, "global_id": 162}, {"type": "single", "stem": "乌龙茶评茶计价如外形评四等，内质评三等，应以()计价。", "options": {"A": "二等", "B": "三等", "C": "四等", "D": "五等"}, "answer": "D", "explanation": "", "id": 163, "global_id": 163}, {"type": "single", "stem": "闽南乌龙茶中铁观音的似兰花香属于：()", "options": {"A": "发酵香型", "B": "烘炒香型", "C": "蒸青香型", "D": "做青香型"}, "answer": "D", "explanation": "", "id": 164, "global_id": 164}, {"type": "single", "stem": "审评时在茶汤中加入1/10牛奶的是()。()", "options": {"A": "绿茶", "B": "乌龙茶", "C": "白茶", "D": "红碎茶"}, "answer": "D", "explanation": "在审评茶叶时，通常会对茶叶的外观、香气、滋味等方面进行评估。其中， 加入牛奶是一种常用的审评方法，主要是用来评估茶叶的混浊度和稳定性。不同 种类的茶叶，在加入牛奶后会产生不同的效果。一般来说，红碎茶在加入牛奶后 会产生混浊的效果，而绿茶、乌龙茶和白茶则不会。因此，如果要审评时在茶汤 中加入1/10牛奶，那么应该选择红碎茶，故正确答案是选项\\(D\\)。", "id": 165, "global_id": 165}, {"type": "single", "stem": "“平绿”投茶宜采用()方式。()", "options": {"A": "上投法", "B": "中投法", "C": "下投法", "D": "随意"}, "answer": "C", "explanation": "“平绿”是绿茶的一种，投茶方法对于茶叶的浸泡和口感有很大的影响。 根据投茶方式的不同，绿茶通常采用下投法或中投法。而下投法是指将茶投入茶 杯或茶壶中，然后注入热水，这种方法比较适合于细小轻盈的茶叶，如龙井、碧 螺春等。因此，答案为C, 即“平绿”投茶宜采用下投法。", "id": 166, "global_id": 166}, {"type": "single", "stem": "庐山云雾属于()外形名茶。()", "options": {"A": "扁形", "B": "片形", "C": "曲条形", "D": "兰花形"}, "answer": "D", "explanation": "", "id": 167, "global_id": 167}, {"type": "single", "stem": "黑茶审评香气、滋味以()为主。", "options": {"A": "第一次", "B": "第二次", "C": "第三次", "D": "第四次"}, "answer": "B", "explanation": "", "id": 168, "global_id": 168}, {"type": "single", "stem": "西湖龙井具有特殊的清果香属于()。", "options": {"A": "品种香", "B": "季节香", "C": "产地香", "D": "茶类香"}, "answer": "B", "explanation": "", "id": 169, "global_id": 169}, {"type": "single", "stem": "眉茶色泽()是绿茶常见弊病之一。", "options": {"A": "灰绿", "B": "黄绿", "C": "黄褐", "D": "灰黄"}, "answer": "D", "explanation": "", "id": 170, "global_id": 170}, {"type": "single", "stem": "参与集体评茶时，要(),宽厚待人，共同评好茶叶。", "options": {"A": "注重团结", "B": "多提意见", "C": "正义执言", "D": "宽容理解"}, "answer": "A", "explanation": "", "id": 171, "global_id": 171}, {"type": "single", "stem": "本山，原产于福建省安溪县西坪乡。属无性系，灌木型，中叶类。根据发芽 的时间划分为：()", "options": {"A": "早生种", "B": "中生种", "C": "晚生种", "D": "中晚生种"}, "answer": "B", "explanation": "", "id": 172, "global_id": 172}, {"type": "single", "stem": "具有陈醇型滋味特点的茶叶有()。", "options": {"A": "六堡茶、普洱茶", "B": "滇红、闽红", "C": "武夷岩茶、普洱茶", "D": "黑砖、滇红"}, "answer": "A", "explanation": "", "id": 173, "global_id": 173}, {"type": "single", "stem": "将揉捻叶放在阳光下照射，会产生()。", "options": {"A": "香 气 淡 飘 ；", "B": "青臭气；", "C": "酸 味 ；", "D": "闷 黄 味 。"}, "answer": "B", "explanation": "", "id": 174, "global_id": 174}, {"type": "single", "stem": "()素质是职业素质的核心。", "options": {"A": "思想政治素质", "B": "职业道德素质", "C": "专业职能素质", "D": "科学文化素质"}, "answer": "B", "explanation": "", "id": 175, "global_id": 175}, {"type": "single", "stem": ".外形特征“尚嫩、较紧结、深绿”属于蒸青绿茶()级 EE 级 E级 S级 一级", "options": {"A": "", "B": "", "C": "", "D": ""}, "answer": "C", "explanation": "", "id": 176, "global_id": 176}, {"type": "single", "stem": "以下绿茶一般没有经过揉捻机进行揉捻的是()。", "options": {"A": "珠茶", "B": "龙井茶", "C": "信阳毛尖", "D": "黄山毛峰"}, "answer": "B", "explanation": "", "id": 177, "global_id": 177}, {"type": "single", "stem": "茶样盘从审评要求应漆成()色。", "options": {"A": "黑色", "B": "白色", "C": "淡黄色", "D": "淡咖啡色"}, "answer": "B", "explanation": "", "id": 178, "global_id": 178}, {"type": "single", "stem": ".外形特征“细嫩、紧直、有苗峰显”属于特珍()级", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "珍眉一级"}, "answer": "B", "explanation": "", "id": 179, "global_id": 179}, {"type": "single", "stem": "黑茶品质形成的特有工序是。()", "options": {"A": "揉捻", "B": "杀青", "C": "渥堆", "D": "干燥"}, "answer": "C", "explanation": "", "id": 180, "global_id": 180}, {"type": "single", "stem": "平水珠茶属于()类绿茶。", "options": {"A": "圆炒青；", "B": "长炒青；", "C": "扁炒青；", "D": "晒青。"}, "answer": "A", "explanation": "", "id": 181, "global_id": 181}, {"type": "single", "stem": "青城血芽主销市场是()地区。", "options": {"A": "京律穗", "B": "京沪杭", "C": "东北三省", "D": "国内大中城市"}, "answer": "D", "explanation": "这道题目是关于茶叶销售市场的选择。根据题目描述， “青城血芽”是主 销市场，并且答案提供了几个可能的选项。由于茶叶市场的分布和变化较为复杂， 且青城血芽属于特定区域内的特色茶叶，因此可以推断主销市场应该是国内大中 城市。因此，答案为D, 即国内大中城市。", "id": 182, "global_id": 182}, {"type": "single", "stem": "茶号“3505”代表珠茶()贸易标准样。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "五级"}, "answer": "A", "explanation": "", "id": 183, "global_id": 183}, {"type": "single", "stem": "扁炒青外形评审主要看()。()", "options": {"A": "嫩度、色泽", "B": "条索、整碎", "C": "色泽、形态", "D": "条索、净杂"}, "answer": "C", "explanation": "", "id": 184, "global_id": 184}, {"type": "single", "stem": "以等级实物标准样为依据，某茶品质总分为75分应定为()级。", "options": {"A": "一级", "B": "二级", "C": "三级", "D": "四级"}, "answer": "C", "explanation": "", "id": 185, "global_id": 185}, {"type": "single", "stem": "绿茶香气中带有()为品质不好。", "options": {"A": "板栗香", "B": "青草气", "C": "嫩香", "D": "鲜香"}, "answer": "B", "explanation": "", "id": 186, "global_id": 186}, {"type": "single", "stem": "()萎凋程度较轻，鲜叶含水量要求降至68-70%之间。", "options": {"A": "白茶", "B": "红茶", "C": "青茶", "D": "黑茶"}, "answer": "C", "explanation": "", "id": 187, "global_id": 187}, {"type": "single", "stem": "乌龙茶中，()其外形色泽具有砂绿油润的特征。", "options": {"A": "铁观音", "B": "武夷岩茶", "C": "岭头单丛", "D": "闽北水仙"}, "answer": "A", "explanation": "", "id": 188, "global_id": 188}, {"type": "single", "stem": "雨水青无法正常萎凋，将会产生()。", "options": {"A": "香气淡飘", "B": "青气味", "C": "日晒味", "D": "水闷味"}, "answer": "B", "explanation": "", "id": 189, "global_id": 189}, {"type": "single", "stem": "水分是茶叶内各种生化成分反应必需的介质和茶叶陈化、霉变的主要因素， 也是微生物繁殖的必要条件。当含水率达多少时，就很可能发霉。()", "options": {"A": "大于或等于6%", "B": "大于或等于7%", "C": "大于或等于8%", "D": "大于等于9%"}, "answer": "D", "explanation": "茶叶的含水率对其品质和储存有重要影响。当茶叶的含水率超过一定限度 时，就会为霉菌的生长提供条件，从而导致茶叶发霉。一般来说，茶叶的含水率 控制在6%以下较为安全。但具体到发霉的含水率阈值，不同的茶叶可能会有差 异。在给定的选项中，A 选项6%是一个较为常见的安全含水率，但并不是绝对的 界限；B 选项7%相对较高，已经接近容易发霉的范围；C 选项8%则更高，发霉的 风险进一步增加；D选项9%超过了大多数茶叶的安全含水率，发霉的可能性很大。 因此，根据常见的经验和茶叶储存的要求，选项D大于或等于9%是较为合理的 答案。需要注意的是，这只是一个一般性的指导，实际情况可能因茶叶的种类、 加工方式、储存环境等因素而有所不同。在茶叶的储存过程中，还需要注意保持 通风、干燥的环境，以降低发霉的风险。同时，定期检查茶叶的状态，如有异常 应及时处理，以保证茶叶的品质。", "id": 190, "global_id": 190}, {"type": "single", "stem": "雨水青无法正常萎凋，将会产生()", "options": {"A": "香气淡飘", "B": "青气味", "C": "日晒味", "D": "水闷味"}, "answer": "B", "explanation": "", "id": 191, "global_id": 191}, {"type": "single", "stem": ".西湖龙井茶属于()类绿茶", "options": {"A": "长炒青", "B": "圆炒青", "C": "煽炒青", "D": "晒青"}, "answer": "C", "explanation": "", "id": 192, "global_id": 192}, {"type": "single", "stem": "二级工夫红茶(中小叶种)的滋味是()。", "options": {"A": "醇和爽口", "B": "醇厚爽口", "C": "醇厚甘爽", "D": "纯和"}, "answer": "C", "explanation": "", "id": 193, "global_id": 193}, {"type": "single", "stem": "\"银绿\"是对名优绿茶()的评语描述。", "options": {"A": "外形", "B": "色泽", "C": "汤色", "D": "叶底"}, "answer": "B", "explanation": "", "id": 194, "global_id": 194}, {"type": "single", "stem": "()在国际市场上被誉为“香槟乌龙”", "options": {"A": "文山包种", "B": "白毫乌龙", "C": "木栅铁光音", "D": "高山乌龙茶"}, "answer": "B", "explanation": "白毫乌龙，也被称为台湾乌龙茶，是一种半发酵的乌龙茶，具有独特的花 香和果香，口感醇厚且回甘强。它在国际茶叶市场上享有很高的声誉，因其独特 的风味和品质，被誉为“香槟乌龙”。这个名称来源于其高品质的香气和口感， 与法国香槟酒相类比，象征着其高级和优雅的特质。因此，在国际市场上被誉为 “香槟乌龙”的是白毫乌龙，选项B 是正确的。其他选项，如文山包种、木栅铁 光音和高山乌龙茶，虽然也是优质的茶叶，但并不享有“香槟乌龙”这一特殊称 誉。", "id": 195, "global_id": 195}, {"type": "single", "stem": "六安瓜片主销()", "options": {"A": "武汉重庆", "B": "宁沪杭", "C": "港澳地区", "D": "日本"}, "answer": "C", "explanation": "", "id": 196, "global_id": 196}, {"type": "single", "stem": ".在以桶一原料为基础，根据消费者特点在产品开发上可采用()策略。", "options": {"A": "同一产品多能化", "B": "名优产品多样化", "C": "产品系列化", "D": "产品特殊化。"}, "answer": "C", "explanation": "", "id": 197, "global_id": 197}, {"type": "single", "stem": "()内质审评，重点是香气、滋味，叶底有助于辨别花色品种。", "options": {"A": "绿毛茶", "B": "红毛茶", "C": "乌龙茶毛茶", "D": "黑毛茶"}, "answer": "C", "explanation": "", "id": 198, "global_id": 198}, {"type": "single", "stem": "大红袍属于武夷岩茶中的()。", "options": {"A": "奇种", "B": "单枞", "C": "名枞", "D": "名种"}, "answer": "C", "explanation": "大红袍是武夷岩茶中的名枞，具有独特的品质和口感。因此，选项C“ 名 枞”是正确的答案。", "id": 199, "global_id": 199}, {"type": "single", "stem": "青心乌龙，又名青心、乌龙、软枝乌龙等。原产于福建省安溪县。属无性系， 灌木型，小叶类。根据发芽的时间划分为：()", "options": {"A": "早生种", "B": "中生种", "C": "晚生种", "D": "中晚生种"}, "answer": "C", "explanation": "青心乌龙，作为一种茶树品种，其发芽时间的划分是茶树分类的重要依据。 根据茶树的生长习性和发芽时间，茶树一般被划分为早生种、中生种和晚生种。 其中，晚生种茶树的发芽时间相对较晚，通常在春季后期或夏季初期。青心乌龙 原产于福建省安溪县，属于无性系、灌木型、小叶类茶树。根据其发芽时间的特 性，它被划分为晚生种。这意味着青心乌龙的茶树在春季后期或夏季初期才开始 发芽，这与早生种和中生种茶树相比，发芽时间较晚。因此，根据题目中的选项， 青心乌龙被正确划分为晚生种，即选项C。", "id": 200, "global_id": 200}, {"type": "single", "stem": "下列哪一种绿茶，在加工过程中其干燥工序是采用烘炒结合型的方式。()", "options": {"A": "黄山毛峰", "B": "碧螺春茶", "C": "龙井茶", "D": "高桥银峰茶"}, "answer": "D", "explanation": "", "id": 201, "global_id": 201}, {"type": "single", "stem": ".下列()会影响评茶室空气的纯净度。", "options": {"A": "北面开窗，南面开门", "B": "油漆时用新鲜猪血上色", "C": "水槽落水不设盛水弯头", "D": "增设气窗"}, "answer": "C", "explanation": "", "id": 202, "global_id": 202}, {"type": "single", "stem": "夏暑茶香气较低，应()提高品质。()", "options": {"A": "以凉代晒", "B": "轻晒轻摇", "C": "空调做青", "D": "当天采摘，当天制作完成。"}, "answer": "C", "explanation": "", "id": 203, "global_id": 203}, {"type": "single", "stem": "茶汤呈“粉红色”的原因是()。", "options": {"A": "“CTC” 茶加奶", "B": "茶汤温度下降", "C": "酶促氧化偏轻", "D": "品质较差的小叶种红茶"}, "answer": "A", "explanation": "", "id": 204, "global_id": 204}, {"type": "single", "stem": "茶叶中调节血脂，预防心血管疾病的活性成分主要是下列哪一种：()", "options": {"A": "茶多酚类", "B": "氨基酸类", "C": "维生素类", "D": "生物碱"}, "answer": "A", "explanation": "", "id": 205, "global_id": 205}, {"type": "single", "stem": "外形特征“一芽一叶开展含一芽二叶，茶身稍大”属于浙江龙井()级。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三级"}, "answer": "B", "explanation": "", "id": 206, "global_id": 206}, {"type": "single", "stem": "茶叶贮藏过程中，茶叶汤色会不断变化，随着时间的推移，新茶特有的绿色 丧失，茶汤逐渐变黄。引起绿茶汤色陈化和劣变的最重要的原因是。()", "options": {"A": "脂类物质的氧化", "B": "Vc 的氧化", "C": "茶多酚的类氧化", "D": "脂类物质降解"}, "answer": "C", "explanation": "", "id": 207, "global_id": 207}, {"type": "single", "stem": "圆炒青叶特点是()。", "options": {"A": "黄绿明亮", "B": "深绿较壮实", "C": "嫩绿匀整", "D": "暗褐"}, "answer": "B", "explanation": "这道题目考察茶叶的外观特征，根据选项中的描述，圆炒青叶的特点是深 绿较壮实。这是因为圆炒青是一种炒青工艺，茶叶经过这种工艺后，其颜色和形 态都会发生变化，呈现出深绿色且较为壮实的特征。因此，B选项是正确的。", "id": 208, "global_id": 208}, {"type": "single", "stem": "洞庭碧螺春属于()类绿茶。", "options": {"A": "长炒青", "B": "圆炒青", "C": "煽炒青", "D": "蒸青"}, "answer": "A", "explanation": "", "id": 209, "global_id": 209}, {"type": "single", "stem": "茶叶“串味”是因为茶叶具有()特性。", "options": {"A": "吸湿性", "B": "吸附性", "C": "陈化性", "D": "光化反应"}, "answer": "B", "explanation": "", "id": 210, "global_id": 210}, {"type": "single", "stem": "评茶时，工作人员在审评室()。", "options": {"A": "可以自由出入；", "B": "不宜参与评茶；", "C": "可以高声议论；", "D": "可以会客。"}, "answer": "B", "explanation": "", "id": 211, "global_id": 211}, {"type": "single", "stem": "以等级实物标准样为依据，某毛茶品质总分为87分，应定为()级。", "options": {"A": "一级一等", "B": "一级二等", "C": "二级一等", "D": "二级二等"}, "answer": "C", "explanation": "", "id": 212, "global_id": 212}, {"type": "single", "stem": "与精制茶相比，乌龙茶毛茶的品质特点是外形(),香气较清香；汤色浅金 黄或金黄色，口感醇爽较单薄，叶底开展。", "options": {"A": "老嫩大小不一，无梗、多黄片", "B": "老嫩大小一致，带梗、有黄片", "C": "老嫩大小不一，带梗、多黄片", "D": "带梗、无黄片、匀净度好"}, "answer": "C", "explanation": "乌龙茶毛茶与精制茶相比，外形可能存在老嫩大小不一、带梗、多黄片的 特点，而香气则表现为清香。汤色通常为浅金黄或金黄色，口感醇爽较单薄。叶 底开展，而精制茶的品质特点一般是外形匀净度好。因此，选项C 是正确的答案。", "id": 213, "global_id": 213}, {"type": "single", "stem": "小包装精品高级名茶以()贮藏，效果最好。", "options": {"A": "灰藏法", "B": "抽气充氮", "C": "冷 柜", "D": "仓库贮存"}, "answer": "C", "explanation": "", "id": 214, "global_id": 214}, {"type": "single", "stem": "庐山云雾茶外销市场以()为主", "options": {"A": "日本", "B": "港澳地区及欧美", "C": "非洲", "D": "南美洲"}, "answer": "B", "explanation": "", "id": 215, "global_id": 215}, {"type": "single", "stem": "一级白毫银针品质要求正确的是()。", "options": {"A": "外形芽针肥壮、匀齐，肥嫩、茸毛厚、银灰白富有光泽，内质清纯毫香显露， 清鲜醇爽毫味足", "B": "外形芽针瘦长、较匀齐，茸毛略薄银灰白，内质清纯、毫香显，鲜醇爽、毫 味显", "C": "外形芽叶连枝叶毫心肥壮、叶背多茸毛；鲜嫩毫香显，清甜醇爽毫味足", "D": "外形芽叶部分连技、叶态紧卷、匀整，内质鲜嫩，有毫香清甜醇爽"}, "answer": "B", "explanation": "", "id": 216, "global_id": 216}, {"type": "single", "stem": "茶叶“串味”是因为茶叶具有()特性。", "options": {"A": "吸湿性；", "B": "吸附性；", "C": "陈化性；", "D": "光化反应。"}, "answer": "B", "explanation": "", "id": 217, "global_id": 217}, {"type": "single", "stem": "来样标签上标明S110, 问此茶样是()。", "options": {"A": "铁观音", "B": "色种", "C": "黄金桂", "D": "观音细茶"}, "answer": "C", "explanation": "", "id": 218, "global_id": 218}, {"type": "single", "stem": "红绿精制茶审评杯呈圆柱形，高()mm。", "options": {"A": "76", "B": "66", "C": "52"}, "answer": "B", "explanation": "", "id": 219, "global_id": 219}, {"type": "single", "stem": "可将绿茶内充于干燥的废弃热水瓶内，盖好瓶塞用()封口。", "options": {"A": "橡胶", "B": "密封圈", "C": "蜡", "D": "胶水"}, "answer": "B", "explanation": "", "id": 220, "global_id": 220}, {"type": "single", "stem": "根据评分方法，对照标准样相当，按规定给()分。", "options": {"A": "0", "B": "-1", "C": "-2", "D": "-3"}, "answer": "A", "explanation": "", "id": 221, "global_id": 221}, {"type": "single", "stem": "普洱茶香气以()为好。()", "options": {"A": "清鲜纯正", "B": "陈香略带酸", "C": "陈香浓郁", "D": "鲜浓甜香"}, "answer": "C", "explanation": "普洱茶是一种经过发酵的茶叶，其香气特点与发酵程度和储存时间密切相 关。在普洱茶的品评中，香气是一个重要的评价因素。A选项“清鲜纯正”通常 用来描述绿茶等未经发酵或轻度发酵的茶叶的香气，与普洱茶的发酵特性不符。 B选项“陈香略带酸”表明茶叶可能存在不当的储存或发酵问题，导致产生了酸 味，这不是优质普洱茶应有的香气特点。C选项“陈香浓郁”是普洱茶经过适当 发酵和储存后形成的典型香气，它体现了普洱茶的独特风味和陈化效果，是评价 普洱茶香气的重要标准。D选项“鲜浓甜香”虽然听起来很吸引人，但并非普洱 茶的主要香气特点。因此，根据普洱茶的香气特点，正确答案是C选项“陈香浓 郁”。", "id": 222, "global_id": 222}, {"type": "single", "stem": "特级针形蒸青绿茶的香气是()。", "options": {"A": "清香浓郁", "B": "嫩香", "C": "清高持久", "D": "清香"}, "answer": "C", "explanation": "", "id": 223, "global_id": 223}, {"type": "single", "stem": "下列关于特级陈香型铁观音品质描述错误的是()。", "options": {"A": "香气陈香浓", "B": "滋味醇和回甘、有音韵", "C": "外表紧结匀整洁净色泽青褐", "D": "汤色深红清澈，叶底乌褐柔软，匀整"}, "answer": "C", "explanation": "", "id": 224, "global_id": 224}, {"type": "single", "stem": "()是社会主义职业道德的基本原则。", "options": {"A": "爱岗敬业", "B": "诚实守信", "C": "集体主义", "D": "为人民服务"}, "answer": "C", "explanation": "", "id": 225, "global_id": 225}, {"type": "single", "stem": "根据舌的生理特点，()部位对酸味最敏感。", "options": {"A": "舌尖", "B": "舌的两侧", "C": "舌心", "D": "舌根"}, "answer": "B", "explanation": "", "id": 226, "global_id": 226}, {"type": "single", "stem": "名优绿茶香气项目的品质系数(权数)为()。", "options": {"A": "30%", "B": "25%", "C": "15%", "D": "10%"}, "answer": "B", "explanation": "", "id": 227, "global_id": 227}, {"type": "single", "stem": "抓茶一把，用手紧握很刺手，发出“沙沙”响，条脆，手捻成粉末，枝梗轻 折即蹦断，香气高，问其含水量为()", "options": {"A": "5%", "B": "7%", "C": "8%", "D": "10%"}, "answer": "A", "explanation": "", "id": 228, "global_id": 228}, {"type": "single", "stem": "西湖龙井“老火糙米色”主要原因是()。", "options": {"A": "早春气温低又早采", "B": "茶园遮荫", "C": "高温辉锅", "D": "夏秋茶转制龙井"}, "answer": "C", "explanation": "", "id": 229, "global_id": 229}, {"type": "single", "stem": "色泽浑暗是名优绿茶的致命缺点，主要原因是()。", "options": {"A": "现采现制", "B": "干燥温度较高，时间短", "C": "选用大叶种鲜叶", "D": "炒制多扬抖"}, "answer": "A", "explanation": "", "id": 230, "global_id": 230}, {"type": "single", "stem": "为达到光线明快，审评室的墙壁宜刷成()色。", "options": {"A": "青色；", "B": "绿色；", "C": "奶黄色；", "D": "白色。"}, "answer": "D", "explanation": "", "id": 231, "global_id": 231}, {"type": "single", "stem": ".经市场调查，得知一些消费者对仙饮乌龙茶有特殊要求，为提高市场适应 能力，应采用()策略，", "options": {"A": "主次结合策略", "B": "产品扩充策略", "C": "产品特殊策略", "D": "商标扩展策略。"}, "answer": "C", "explanation": "", "id": 232, "global_id": 232}, {"type": "single", "stem": "茶汤呈“棕色乳状凝体”的原因是()。", "options": {"A": "茶汤温度下降产生冷后浑", "B": "“C.TC. ”茶加奶", "C": "优异敬亭绿雪茶汤“雪飘”", "D": "茶叶茸毛含量较多"}, "answer": "A", "explanation": "", "id": 233, "global_id": 233}, {"type": "single", "stem": "根据舌得生理特点，舌后部两侧对()最敏感。", "options": {"A": "鲜味", "B": "酸味", "C": "咸味", "D": "涩味"}, "answer": "B", "explanation": "", "id": 234, "global_id": 234}, {"type": "single", "stem": "径山茶属于()外形名茶。()", "options": {"A": "雀舌形", "B": "曲条形", "C": "螺形", "D": "片"}, "answer": "B", "explanation": "", "id": 235, "global_id": 235}, {"type": "single", "stem": "经市场调查，发现自己单位的产品比较单一，为提高市场适应能力，应采用 ()策略。", "options": {"A": "主次结合策略", "B": "产品扩充策略", "C": "产品特殊策略", "D": "商标扩展策略"}, "answer": "A", "explanation": "", "id": 236, "global_id": 236}, {"type": "single", "stem": "以等级实物标准样为依据，某茶品质总分为70分应定为()级。", "options": {"A": "一级", "B": "二级", "C": "三级", "D": "四级"}, "answer": "D", "explanation": "根据题意，以等级实物标准样为依据，某茶品质总分为70分，那么按照 等级划分，该茶应该属于四级。因为等级划分通常是根据实物标准样进行评估， 根据评分标准确定等级，所以这个答案与评分无关，而是根据实物标准样等级划 分的要求得出的。", "id": 237, "global_id": 237}, {"type": "single", "stem": "叶绿素是形成绿茶干茶色泽和茶汁汤色的重要成分。叶绿素本身就是一种极 不稳定的物质，在光和热的作用下，易产生置换和分解反应，使翠绿色的叶绿素 脱镁反应生成褐色的脱镁叶绿素。这种脱镁叶绿素的比例达到多少以上时，茶叶 就会出现显著的褐变。()", "options": {"A": "高于90%", "B": "高于80%", "D": "高于60%"}, "answer": "C", "explanation": "", "id": 238, "global_id": 238}, {"type": "single", "stem": "茉莉花茶加工中，“提花”工序是用少量的优质鲜花窨制后不再烘焙，以提 高花茶的鲜灵度，其鲜花用量为：()", "options": {"A": "6.0%—6.5%", "B": "7.0%—7.5%", "C": "8.0%—8.5%", "D": "9.0%—9.5%。"}, "answer": "C", "explanation": "", "id": 239, "global_id": 239}, {"type": "single", "stem": "为判断茶叶真实形状和色泽，审评室宜用()。", "options": {"A": "氖气灯；", "B": "碘钨灯；", "C": "日光灯；", "D": "紫外线灯。"}, "answer": "C", "explanation": "", "id": 240, "global_id": 240}, {"type": "single", "stem": ".外形特征“圆结重实、光滑、墨绿光亮”属于珠茶()级", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三级"}, "answer": "A", "explanation": "", "id": 241, "global_id": 241}, {"type": "single", "stem": "茶叶含水量在()下较耐贮藏。()", "options": {"A": "3-5%", "B": "6%", "C": "9%", "D": "12%"}, "answer": "A", "explanation": "", "id": 242, "global_id": 242}, {"type": "single", "stem": "茶叶标准样品制备的依据是标准样品感官品质规格文字要求和相对应的()。", "options": {"A": "理化指标", "B": "生化指标", "C": "各项指标", "D": "硬性指标"}, "answer": "A", "explanation": "", "id": 243, "global_id": 243}, {"type": "single", "stem": "职业道德是指()对道德的要求，是从事这一行业的行为标准和要求。", "options": {"A": "职业认知", "B": "职业本质", "C": "职业特点", "D": "职业习惯"}, "answer": "C", "explanation": "", "id": 244, "global_id": 244}, {"type": "single", "stem": "茶鲜叶中茶多酚含量约占茶叶干物质的比重为。()", "options": {"A": "10%-15%", "B": "18%-36%", "C": "25%-35%", "D": "25%-40%"}, "answer": "B", "explanation": "", "id": 245, "global_id": 245}, {"type": "single", "stem": "下列()有利于评茶室空气新鲜。()", "options": {"A": "座南朝北", "B": "落水管不设盛水弯头", "C": "地板打蜡", "D": "吸烟"}, "answer": "A", "explanation": "", "id": 246, "global_id": 246}, {"type": "single", "stem": "扁炒青外形评审主要看()。", "options": {"A": "嫩度色泽", "B": "条索整碎", "C": "色泽形态", "D": "条索净杂"}, "answer": "C", "explanation": "", "id": 247, "global_id": 247}, {"type": "single", "stem": "秋冬茶要形成翠绿、高香品质，宜采用()做青技术。()", "options": {"A": "轻晒轻摇，发酵稍轻", "B": "轻晒重摇，发酵稍轻", "C": "重晒轻摇，发酵充分", "D": "重晒重摇，发酵充足"}, "answer": "B", "explanation": "", "id": 248, "global_id": 248}, {"type": "single", "stem": "鲜叶采摘后，及时处理，适度摊放的主要目的，下描述错误的是()。", "options": {"A": "能使多酚类轻度氧化，茶汤涩味减轻", "B": "使部分蛋白质和碳水化合物分解为可溶性氨基酸和糖类，使茶汤滋味变得鲜 醇", "C": "散发青草气和形成清香，提高茶叶品质", "D": "降低鲜叶的含水量，方便操作，降低成本"}, "answer": "D", "explanation": "", "id": 249, "global_id": 249}, {"type": "single", "stem": "名优绿茶，宜用()水温泡茶。", "options": {"A": "85.—90.°", "B": "90.—95.°", "C": "98.°", "D": "100.°"}, "answer": "B", "explanation": "在泡名优绿茶时，为了充分激发茶叶的香气和滋味，通常采用90°C 到 9 5°C 的水温。这是因为名优绿茶的制作工艺精细，茶叶细嫩，适宜用较高的水 温来冲泡，以便更好地释放出茶叶的香气和味道。因此，选项B“90°C 到95° C” 是正确的答案。", "id": 250, "global_id": 250}, {"type": "single", "stem": "辨别茶叶中烟焦气主要通过()()", "options": {"A": "温溴", "B": "热溴", "C": "干溴", "D": "冷溴"}, "answer": "B", "explanation": "", "id": 251, "global_id": 251}, {"type": "single", "stem": "下列()有碍于评茶室空气新鲜。", "options": {"A": "增设气窗", "B": "落水管设盛水弯头", "C": "地板打蜡", "D": "远离实验室"}, "answer": "C", "explanation": "", "id": 252, "global_id": 252}, {"type": "single", "stem": "最能反映出长炒青老嫩程度的评比项目为()", "options": {"A": "香气", "B": "叶底", "C": "滋味", "D": "外形"}, "answer": "B", "explanation": "", "id": 253, "global_id": 253}, {"type": "single", "stem": "抓茶一把，用手紧握，感觉刺手，发出“沙沙”响，条能压碎尚脆，手捻成 粉末，枝梗轻折即断，香气高，问其含水量为()。", "options": {"A": "5%", "B": "7%", "C": "8%", "D": "10%"}, "answer": "B", "explanation": "", "id": 254, "global_id": 254}, {"type": "single", "stem": "品质特征表现为外形紧结壮直，匀整，褐润有光，内质带天然花香、清高细 锐、持久鲜爽回甘，有鲜明花香味，特殊韵味的是()凤凰单枞。", "options": {"A": "特级", "B": "一 级", "C": "二级", "D": "三级"}, "answer": "A", "explanation": "", "id": 255, "global_id": 255}, {"type": "single", "stem": "毛茶收购含水分一律按规定标准计价，绿茶标准含水量为()。", "options": {"A": "6%", "B": "7%", "C": "8%", "D": "9%"}, "answer": "B", "explanation": "", "id": 256, "global_id": 256}, {"type": "single", "stem": "评茶人员职业道德是指评茶人员在从事茶叶品质评定过程中，应当遵循的与 其茶叶()活动相适应的行为规范。", "options": {"A": "品质评定", "B": "价格高低", "C": "等级鉴别", "D": "市场消费"}, "answer": "A", "explanation": "", "id": 257, "global_id": 257}, {"type": "single", "stem": "普洱生茶随着存放时间的延长，茶汤汤色()。", "options": {"A": "快速变红", "B": "不变", "C": "慢慢加深", "D": "快速变暗红色"}, "answer": "C", "explanation": "", "id": 258, "global_id": 258}, {"type": "single", "stem": "茶号“8117”代表()绿茶贸易标准样。", "options": {"A": "雨茶一级", "B": "雨茶二级", "C": "秀眉特级", "D": "秀眉一级"}, "answer": "C", "explanation": "", "id": 259, "global_id": 259}, {"type": "single", "stem": "审评红绿茶一般采用1:50茶水比。()", "options": {"A": "冲泡温度85℃,冲泡时间5分钟", "B": "冲泡温度100℃,冲泡时间3分钟", "C": "冲泡温度100℃,冲泡时间5分钟", "D": "冲泡温度90℃,冲泡时间5分钟"}, "answer": "C", "explanation": "", "id": 260, "global_id": 260}, {"type": "single", "stem": "玉绿茶属于()类绿茶。", "options": {"A": "长炒青", "B": "圆炒青", "C": "扁炒青", "D": "蒸青"}, "answer": "D", "explanation": "", "id": 261, "global_id": 261}, {"type": "single", "stem": "()名茶颇具特色，有“金镶玉”之美称。", "options": {"A": "君山银针", "B": "蒙顶黄牙", "C": "黄金桂", "D": "大红袍"}, "answer": "A", "explanation": "这道题目考察的是茶叶的相关知识。君山银针是中国著名的名茶之一，因 其茶芽细嫩、色泽金黄、形状如针而闻名。君山银针的品质特点为香气清高、滋 味醇厚、汤色杏黄明亮，颇具特色，因此得到了“金镶玉”的美称。其他选项B、 C、D 虽然也是中国的名茶，但与问题中的描述不符。 265.在“玄米茶”的炒麦香属于()。 A、茶类香 B、品种香 C、地域香 D、附加香 答案：D", "id": 262, "global_id": 262}, {"type": "single", "stem": "成品茶“规格乱”的原因是() 精制茶大小或长短不一", "options": {"A": "", "B": "上、中、下三段茶比例不当", "C": "外形、叶底花杂", "D": "制作过程火温过高"}, "answer": "B", "explanation": "", "id": 263, "global_id": 263}, {"type": "single", "stem": "洞庭碧螺春品质特征：外形较纤细、卷曲呈螺、满身披毫，色泽银绿隐翠鲜 润描述的是()。", "options": {"A": "特级一等", "B": "特级二等", "C": "一级", "D": "二级"}, "answer": "B", "explanation": "", "id": 264, "global_id": 264}, {"type": "single", "stem": "与精制茶相比，乌龙茶毛茶的品质特点是外形();香气较清香；汤色浅金黄 或金黄色，口感醇爽较单薄，叶底开展。()", "options": {"A": "老嫩大小不一，无梗、多黄片", "B": "老嫩大小一致，带梗、有黄片", "C": "老嫩大小不一，带梗、多黄片", "D": "带梗、无黄片、匀净度好"}, "answer": "C", "explanation": "", "id": 265, "global_id": 265}, {"type": "single", "stem": "品质特点“条索较紧，色泽较深暗，香气高雅，滋味鲜醇，汤色清澈明亮， 叶底嫩绿完整。”属于()名优绿茶。", "options": {"A": "烘青型名茶", "B": "蒸青型名茶", "C": "炒青型名茶", "D": "烘炒型名茶"}, "answer": "A", "explanation": "", "id": 266, "global_id": 266}, {"type": "single", "stem": "抽气充氮是保管较为先进方法，但要求茶叶含水量在(),否则不利储藏。", "options": {"A": "2-5%;", "B": "7%;", "D": "12%。"}, "answer": "A", "explanation": "", "id": 267, "global_id": 267}, {"type": "single", "stem": "下列( )与作为评茶员的条件无关。", "options": {"A": "嗅觉神经", "B": "色盲", "C": "慢性传染病", "D": "容貌端庄"}, "answer": "D", "explanation": "", "id": 268, "global_id": 268}, {"type": "single", "stem": "按我国颁布的出口茶质量理化检测标准，珠茶、眉茶等传统出口绿茶的粉末 率最高限量为：()", "options": {"A": "3%", "B": "2.5%", "C": "2.0%", "D": "1.5%"}, "answer": "D", "explanation": "按照我国颁布的出口茶质量理化检测标准，对于珠茶、眉茶等传统出口绿 茶，其粉末率是指茶叶在加工过程中形成的细粉末占茶叶总量的比例。这个标准 是为了确保茶叶的质量和外观，以及方便茶叶的加工和包装。根据规定，珠茶、 眉茶等传统出口绿茶的粉末率最高限量为1.5%。这意味着在生产过程中，茶叶 的粉末率不应超过茶叶总量的1.5%。如果超过这个限量，茶叶可能不符合出口 标准，无法达到国际市场的质量要求。因此，正确答案是D, 即珠茶、眉茶等传 统出口绿茶的粉末率最高限量为1.5%。", "id": 269, "global_id": 269}, {"type": "single", "stem": "一级中小叶工夫红茶的外形品质特征()。", "options": {"A": "细紧多锋苗", "B": "紧细有锋苗", "C": "紧细", "D": "尚紧细"}, "answer": "B", "explanation": "", "id": 270, "global_id": 270}, {"type": "single", "stem": "茶叶含水量在()下较耐贮藏。", "options": {"A": "3-5%", "B": "6%", "C": "9%", "D": "12%"}, "answer": "A", "explanation": "茶叶的含水量是影响其耐贮藏性的重要因素。根据国家标准，茶叶含水量 应在3%-5%之间，这一范围内的茶叶质地紧密，结构稳定，能够更好地抵抗微生 物生长和酶的作用，从而更耐贮藏。因此，选项A 是正确的。", "id": 271, "global_id": 271}, {"type": "single", "stem": "小种红茶的松烟香或桂圆香属于()。", "options": {"A": "茶类香", "B": "品种香", "C": "地域香", "D": "附加香"}, "answer": "D", "explanation": "", "id": 272, "global_id": 272}, {"type": "single", "stem": "黄山毛峰主销()。 港、澳地区", "options": {"A": "东北三省", "B": "京、津、沪", "C": "宁、杭、沪", "D": ""}, "answer": "B", "explanation": "", "id": 273, "global_id": 273}, {"type": "single", "stem": "审评名优绿茶，宜用()规格审评杯", "options": {"A": "110ml", "B": "150ml", "C": "200ml", "D": "250ml"}, "answer": "B", "explanation": "", "id": 274, "global_id": 274}, {"type": "single", "stem": "某样标签上标明S110, 问此茶样是()。()", "options": {"A": "铁观音", "B": "色种", "C": "黄金桂", "D": "观音细茶"}, "answer": "C", "explanation": "", "id": 275, "global_id": 275}, {"type": "single", "stem": "下列关于闽北乌龙茶的级别划分错误的是()。", "options": {"A": "大红袍：特级、一级、二级", "B": "武夷水仙：特级、一级、二级、三级", "C": "武夷肉桂：特级、一级、三级", "D": "闽北水仙：特级、一级、二级、三级、四级"}, "answer": "C", "explanation": "", "id": 276, "global_id": 276}, {"type": "single", "stem": "茶叶实物标准样一般可分为()、加工标准样和贸易标准样三种。", "options": {"A": "毛茶代表样", "B": "市场标准样", "C": "毛茶标准样", "D": "初制标准样"}, "answer": "C", "explanation": "", "id": 277, "global_id": 277}, {"type": "single", "stem": "外形特征“片状带筋”属于秀眉()级。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三 级 。"}, "answer": "B", "explanation": "", "id": 278, "global_id": 278}, {"type": "single", "stem": "茶汤色泽的评比应从()方面来辨别。()", "options": {"A": "色度、光润度、明亮度", "B": "色度、亮暗度、清浊度", "C": "正常色、陈变色、劣变色", "D": "鲜浓度、亮暗度、光润度"}, "answer": "B", "explanation": "", "id": 279, "global_id": 279}, {"type": "single", "stem": "关于湖南黑茶的分类描述错误的是()。", "options": {"A": "花砖茶", "B": "黑砖茶", "C": "茯砖茶", "D": "康砖茶"}, "answer": "D", "explanation": "", "id": 280, "global_id": 280}, {"type": "single", "stem": "将揉捻叶放在阳光下照射，会产生()。()", "options": {"A": "香气淡飘", "B": "青臭气", "C": "酸味", "D": "闷黄味"}, "answer": "B", "explanation": "", "id": 281, "global_id": 281}, {"type": "single", "stem": "花茶审评杯为()ml。", "options": {"A": "110", "B": "150", "C": "200", "D": "250"}, "answer": "B", "explanation": "", "id": 282, "global_id": 282}, {"type": "single", "stem": "大叶种工夫红茶的内质品质特征是()。", "options": {"A": "香气甜香浓郁，滋味鲜醇醇厚", "B": "香气鲜嫩甜香，滋味醇厚甘爽", "C": "香气高鲜嫩甜香，滋味鲜醇嫩甜", "D": "香气带蜜味与熟果香，滋味甜醇"}, "answer": "A", "explanation": "", "id": 283, "global_id": 283}, {"type": "single", "stem": "茶叶加工时，特别是干燥时温度太高，使香气品质受到影响，所用的描述香 气的术语是：()", "options": {"A": "足火", "B": "高火", "C": "老火", "D": "火工足"}, "answer": "C", "explanation": "", "id": 284, "global_id": 284}, {"type": "single", "stem": "乌龙茶香气的品质系数(权数)为()。", "options": {"A": "30%", "B": "35%", "C": "30%", "D": "10%"}, "answer": "A", "explanation": "", "id": 285, "global_id": 285}, {"type": "single", "stem": "茶号“9475”代表珠茶()贸易标准样()", "options": {"A": "二级", "B": "三级", "C": "四级", "D": "五级"}, "answer": "D", "explanation": "", "id": 286, "global_id": 286}, {"type": "single", "stem": "乌龙茶中红镶边形成与鲜叶中的什么成分有关()。", "options": {"A": "糖类", "B": "咖啡碱", "C": "茶色素", "D": "茶多酚"}, "answer": "D", "explanation": "", "id": 287, "global_id": 287}, {"type": "single", "stem": "某批铁观音对审评，加权平均后的品质总分为76分，应定()级。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三级"}, "answer": "D", "explanation": "", "id": 288, "global_id": 288}, {"type": "single", "stem": "“平绿”投茶宜采用()方式。", "options": {"A": "上投法", "B": "中投法", "C": "下投法", "D": "随意"}, "answer": "C", "explanation": "", "id": 289, "global_id": 289}, {"type": "single", "stem": "分析研究市场供求趋势宜采用()市场调查法。()", "options": {"A": "询问法", "B": "观察法", "C": "资料分析法", "D": "试销"}, "answer": "C", "explanation": "", "id": 290, "global_id": 290}, {"type": "single", "stem": "每次尝味，较适合的时间为()。", "options": {"A": "2min", "B": "2-3min", "C": "5min", "D": "10min"}, "answer": "B", "explanation": "", "id": 291, "global_id": 291}, {"type": "single", "stem": "西湖龙井属于()类绿茶。", "options": {"A": "长炒青", "B": "圆炒青", "C": "扁炒青", "D": "晒青"}, "answer": "C", "explanation": "西湖龙井属于扁炒青类绿茶。根据试题集中的说明和相关知识，扁炒青绿 茶通常是指采摘细嫩芽叶，经过杀青、清风、整形、炒干等工序制成的绿茶，其 中比较著名的有西湖龙井、碧螺春等。因此，选项C 是正确的答案。", "id": 292, "global_id": 292}, {"type": "single", "stem": "烘青毛茶评比时，要看仙泽是否()、是否有绿黄、枯黄.红黄等缺点。", "options": {"A": "绿润", "B": "油润", "C": "光润", "D": "鲜润"}, "answer": "A", "explanation": "", "id": 293, "global_id": 293}, {"type": "single", "stem": "乌龙茶是中国的特色茶类，下列茶名中哪一类茶不属于乌龙茶?()", "options": {"A": "大红袍", "B": "水 仙", "C": "黄金桂", "D": "黄金芽"}, "answer": "D", "explanation": "", "id": 294, "global_id": 294}, {"type": "single", "stem": "毛茶收购含水分一律按规定标准计价，绿茶标准含水量为()。()", "options": {"A": "6%", "B": "7%", "C": "8%", "D": "9%"}, "answer": "B", "explanation": "", "id": 295, "global_id": 295}, {"type": "single", "stem": "()是为人民服务思想在职业活动中的具体表现。", "options": {"A": "办事公道；", "B": "诚实守信；", "C": "爱岗敬业；", "D": "服务群众。"}, "answer": "A", "explanation": "", "id": 296, "global_id": 296}, {"type": "single", "stem": "扳片是()品质形成的重要工序。", "options": {"A": "雨花茶", "B": "开化龙顶", "C": "六安瓜片", "D": "信阳毛尖"}, "answer": "C", "explanation": "", "id": 297, "global_id": 297}, {"type": "single", "stem": "以下关于乌龙茶正茶品质描述错误的是()。", "options": {"A": "高级茶要求香气浓郁清长，滋味醇厚；", "B": "中级茶要求清纯，滋味浓醇香；", "C": "低级茶香气轻浮粗短，滋味爽淡", "D": "滋味粗厚，但不能硬火和焦味"}, "answer": "D", "explanation": "", "id": 298, "global_id": 298}, {"type": "single", "stem": "下列茶叶中，哪些应具有松烟香味()", "options": {"A": "黄山毛峰", "B": "正山小种", "C": "太平猴魁", "D": "惠明茶"}, "answer": "B", "explanation": "", "id": 299, "global_id": 299}, {"type": "single", "stem": "洞庭碧螺春属于()类绿茶。", "options": {"A": "螺形炒青", "B": "圆炒青", "C": "扁炒青", "D": "蒸青"}, "answer": "A", "explanation": "", "id": 300, "global_id": 300}, {"type": "single", "stem": "通过对外形与内质的审评，确定一个产品的等级应按下列方法()。", "options": {"A": "根据专家的意见", "B": "按照市场的等级", "C": "根据总经理的意见", "D": "对照标准样"}, "answer": "D", "explanation": "", "id": 301, "global_id": 301}, {"type": "single", "stem": "平炒青外形审评主要看() 圆洁、润度", "options": {"A": "", "B": "色泽、整碎", "C": "嫩度、净度", "D": "整碎、净杂"}, "answer": "A", "explanation": "", "id": 302, "global_id": 302}, {"type": "single", "stem": "烘青茶坯加工级别标准样分为() 特、一至三级", "options": {"A": "", "B": "特级、一至五级", "C": "茶芯、茶片", "D": "一至六级、茶芯、茶片"}, "answer": "D", "explanation": "", "id": 303, "global_id": 303}, {"type": "single", "stem": "黄金桂如兰似桂的幽香属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "产地香", "D": "季节香"}, "answer": "A", "explanation": "", "id": 304, "global_id": 304}, {"type": "single", "stem": "龙泉剑茗属于()外形名茶。", "options": {"A": "针形", "B": "片型", "C": "矛型", "D": "眉形"}, "answer": "C", "explanation": "龙泉剑茗属于矛形外形名茶，所以选项C 是正确的。 309.为达到光线明快，审评室的墙壁宜刷成()色。 A、青色 B、绿色 C、奶黄色 D、白色。 答案：D", "id": 305, "global_id": 305}, {"type": "single", "stem": "各项审评因子不是单独形成或存在的，而是有()和相关性的。", "options": {"A": "整体性", "B": "兼容性", "C": "制约性", "D": "渗透性"}, "answer": "A", "explanation": "", "id": 306, "global_id": 306}, {"type": "single", "stem": "()名茶素有“香馨、味厚、色翠、汤清”四绝之美誉。()", "options": {"A": "西湖龙井", "B": "庐山云雾茶", "C": "铁观音", "D": "洞庭碧螺春"}, "answer": "B", "explanation": "", "id": 307, "global_id": 307}, {"type": "single", "stem": "珠茶贸易标准样分为()。", "options": {"A": "一至三级", "B": "特一至三级", "C": "特一至五级", "D": "特级一至五级不列级"}, "answer": "D", "explanation": "", "id": 308, "global_id": 308}, {"type": "single", "stem": "“南风火”天气会使茶叶香气()", "options": {"A": "青气", "B": "香气淡飘", "C": "日晒味", "D": "闷黄味"}, "answer": "B", "explanation": "", "id": 309, "global_id": 309}, {"type": "single", "stem": "审评茶叶时嗅香气的时间控制在()。", "options": {"A": "1-2s", "B": "2-3s", "D": "4-5s"}, "answer": "B", "explanation": "", "id": 310, "global_id": 310}, {"type": "single", "stem": "下列评茶术语中的()不适宜用于描述绿茶的香气特征。()", "options": {"A": "嫩香", "B": "高火香", "C": "甜香", "D": "清香"}, "answer": "C", "explanation": "", "id": 311, "global_id": 311}, {"type": "single", "stem": "黄山毛峰制作时，如果操作粗糙不细心，会引起茶叶断碎，影响茶叶()及条 索的完整。", "options": {"A": "枝叶", "B": "叶片", "C": "锋苗", "D": "形状"}, "answer": "C", "explanation": "", "id": 312, "global_id": 312}, {"type": "single", "stem": "不同的名优绿茶对内质的要求不同，其中碧螺春品质要求()。", "options": {"A": "毫香显露，滋味鲜浓，汤色碧绿", "B": "香气幽雅清高，滋味甘鲜醇和，汤色碧绿黄莹", "C": "香气馥郁若兰花香，滋味鲜醇甘甜，汤色淡黄明亮", "D": "香气清鲜，滋味甘浓鲜爽，汤色杏黄清澈"}, "answer": "A", "explanation": "", "id": 313, "global_id": 313}, {"type": "single", "stem": "汤色审评，主要从()三方面评比。", "options": {"A": "正常色、劣变色、陈变色；", "B": "色度、亮度、浑浊度；", "C": "明亮、晦暗、浑浊；", "D": "金黄、橙黄、清黄。"}, "answer": "B", "explanation": "", "id": 314, "global_id": 314}, {"type": "single", "stem": "每次尝味，较适合得时间为()", "options": {"A": "2.min", "B": "2.-3.min", "C": "5.min", "D": "10.min"}, "answer": "B", "explanation": "", "id": 315, "global_id": 315}, {"type": "single", "stem": "下列评茶术语中的(),不适宜用于描述绿茶的香气特征。()", "options": {"A": "嫩香", "B": "高火香", "C": "甜香", "D": "清香"}, "answer": "C", "explanation": "", "id": 316, "global_id": 316}, {"type": "single", "stem": "龙井茶属于()类绿茶。", "options": {"A": "长炒青；", "B": "圆炒青；", "C": "扁炒青；", "D": "蒸青。"}, "answer": "C", "explanation": "", "id": 317, "global_id": 317}, {"type": "single", "stem": "湖南黑毛茶特级是采摘在四月中下旬谷雨前后()原料制成。", "options": {"A": "一芽二叶，或三叶初展", "B": "一芽三叶，或四叶初展", "C": "一芽四、五叶", "D": "一芽五、六叶"}, "answer": "A", "explanation": "", "id": 318, "global_id": 318}, {"type": "single", "stem": "茶号“9389”代表()绿茶贸易标准样。()", "options": {"A": "特贡超特级", "B": "特贡特级", "C": "贡熙一级", "D": "贡熙二级"}, "answer": "C", "explanation": "", "id": 319, "global_id": 319}, {"type": "single", "stem": "闽南乌龙茶审评，通常选择的器具是()。", "options": {"A": "150ml 倒钟形杯", "B": "110ml 倒钟形杯", "C": "150ml 柱型杯", "D": "200ml 柱型杯"}, "answer": "B", "explanation": "", "id": 320, "global_id": 320}, {"type": "single", "stem": "外形特征“细紧、挺直、较绿乌润”属于蒸青绿煎茶()级。", "options": {"A": "EE 级", "B": "E 级", "C": "S级", "D": "一级"}, "answer": "A", "explanation": "", "id": 321, "global_id": 321}, {"type": "single", "stem": "审评时用热水瓶中开过的水继续回炉者开再冲泡不会影响茶汤()。", "options": {"A": "滋味的新鲜度", "B": "香气的高低", "C": "叶底的色泽", "D": "茶汤的色泽"}, "answer": "B", "explanation": "", "id": 322, "global_id": 322}, {"type": "single", "stem": "某茶厂2002年预测销售铁观音50t, 实际销售55t, 试用指数平滑法预测2 003年的销售量是()。", "options": {"A": "50t", "B": "54.5t", "C": "55t", "D": "56t"}, "answer": "B", "explanation": "由于2002年的销售量比预测量高5t,我们使用指数平滑法来预测下一个 年度(2003年)的销售量时，应当考虑到这个趋势。指数平滑法是一种常用的 预测方法，它考虑了过去的趋势并赋予不同的权重。在这种情况下，由于过去的 销售量高于预测量，所以应该给予更高的权重。因此，我们可以推断出，2003 年的销售量应该高于55t,但具体高出多少取决于平滑系数。考虑到题目中没有 给出具体的平滑系数，我们只能给出大致的答案。因此，答案为B, 即54.5t。", "id": 323, "global_id": 323}, {"type": "single", "stem": "红茶香气出现香气新鲜、活泼，具有舒爽的感觉运用()术语描述。", "options": {"A": "鲜爽", "B": "浓烈", "C": "鲜甜", "D": "甜和"}, "answer": "A", "explanation": "红茶的香气新鲜、活泼，具有舒爽的感觉，可以用鲜爽这个术语来描述。 这个术语用来形容茶叶的口感和香气，表示茶水清新、爽口，给人一种愉悦的口 感体验。其他选项如浓烈、鲜甜、甜和虽然也可能用于描述红茶的口感和香气， 但与题目描述不符。", "id": 324, "global_id": 324}, {"type": "single", "stem": ".根据茶汤汤色易变原则，在()内观察汤色较为准确", "options": {"A": "3.min", "B": "5.min", "C": "10.min", "D": "15.min"}, "answer": "C", "explanation": "", "id": 325, "global_id": 325}, {"type": "single", "stem": "乌龙茶评茶计价如外形评二等，内质评三等，应以()计价。()", "options": {"A": "二等", "B": "三等", "C": "四等", "D": "五等"}, "answer": "B", "explanation": "", "id": 326, "global_id": 326}, {"type": "single", "stem": "六安瓜片属于()外形名茶。", "options": {"A": "扁形", "B": "针形", "C": "螺形", "D": "片形"}, "answer": "D", "explanation": "", "id": 327, "global_id": 327}, {"type": "single", "stem": "青城雪芽主销市场是()地区。()", "options": {"A": "京、津", "B": "京、沪、杭", "C": "东北三省", "D": "国内大中城市"}, "answer": "D", "explanation": "", "id": 328, "global_id": 328}, {"type": "single", "stem": "每次尝味，较适合得时间为()", "options": {"A": "2.min", "B": "2.-3.min", "C": "5.min", "D": "10.min"}, "answer": "B", "explanation": "", "id": 329, "global_id": 329}, {"type": "single", "stem": "乌龙茶湿评的程序是()。", "options": {"A": "先看汤色，快嗅香气，再尝滋味，后评叶底", "B": "先嗅香气，快看汤色，再尝滋味，后评叶底", "C": "先嗅香气，快尝滋味，再看汤色，后评叶底", "D": "先尝滋味，快看汤色，再嗅香气，后评叶底"}, "answer": "B", "explanation": "", "id": 330, "global_id": 330}, {"type": "single", "stem": "叶绿素是形成绿茶干茶色泽和茶叶汤色的重要成分。叶绿素本身就是一种极 不稳定的物质，在光和热的作用下，易产生置换和分解反应，使翠绿色的叶绿素 脱镁反应生成褐色的脱镁叶绿素。这种脱镁叶绿素的比例达到多少以上时，干茶 就会出现显著的褐变。()", "options": {"A": "高于90%", "B": "高于70%", "C": "高于50%", "D": "高于30%"}, "answer": "B", "explanation": "", "id": 331, "global_id": 331}, {"type": "single", "stem": "()名优绿茶具有“汤清绿亮，见‘雪飘’”。", "options": {"A": "天山绿茶", "B": "峨眉毛峰", "C": "敬亭绿雪", "D": "黄山毛峰"}, "answer": "C", "explanation": "", "id": 332, "global_id": 332}, {"type": "single", "stem": "为提高嗅觉功能，嗅香气的每个嗅香进程最好是()。", "options": {"A": "2-3 秒；", "B": "4-5 秒；", "C": "5-6 秒；", "D": "10秒以上。"}, "answer": "A", "explanation": "", "id": 333, "global_id": 333}, {"type": "single", "stem": "茶鲜叶中干物质所占的比重为。()", "options": {"A": "10%-15%", "B": "15%-20%", "C": "22%-25%", "D": "25%-30%"}, "answer": "C", "explanation": "", "id": 334, "global_id": 334}, {"type": "single", "stem": "福建水仙，又名水吉水仙、武夷水仙。属无性系。小乔木型，大叶类。根据 发芽的时间划分为：()", "options": {"A": "早生种", "B": "中生种", "C": "晚生种", "D": "中晚生种"}, "answer": "C", "explanation": "", "id": 335, "global_id": 335}, {"type": "single", "stem": "秋冬茶要形成翠绿、高香品质，宜采用()做青技术", "options": {"A": "轻晒轻摇，发酵稍轻", "B": "轻晒重摇，发酵稍轻", "C": "重晒轻摇，发酵充分", "D": "重晒重摇，发酵充分"}, "answer": "B", "explanation": "", "id": 336, "global_id": 336}, {"type": "single", "stem": "烘青茶坯加工级别标准样分为()", "options": {"A": "特、一至三级", "B": "特级、一至五级", "C": "茶芯、茶片", "D": "一至六级、茶芯、茶片"}, "answer": "D", "explanation": "", "id": 337, "global_id": 337}, {"type": "single", "stem": "品质特点“外形细紧，色泽绿润，香气高锐，滋味鲜醇，叶底嫩绿”属于() 名优绿茶。", "options": {"A": "蒸青型名茶", "B": "烘青型名茶", "C": "炒青型名茶", "D": "烘炒型名茶"}, "answer": "C", "explanation": "", "id": 338, "global_id": 338}, {"type": "single", "stem": "“糙米色”常用于描述()外形色泽。", "options": {"A": "浙江龙井；", "B": "西湖龙井；", "C": "旗枪；", "D": "大方。"}, "answer": "B", "explanation": "", "id": 339, "global_id": 339}, {"type": "single", "stem": "下列()会影响评茶室空气的纯净度。()", "options": {"A": "北面开窗，南面开门", "B": "油漆时用新鲜猪血上色", "C": "水槽落水管不设盛水弯头", "D": "增设气窗"}, "answer": "C", "explanation": "", "id": 340, "global_id": 340}, {"type": "single", "stem": "白毛茶香气“嫩香、毫香显”是描述()。", "options": {"A": "特级", "B": "一级", "C": "二级", "D": "三级"}, "answer": "A", "explanation": "", "id": 341, "global_id": 341}, {"type": "single", "stem": "红碎茶国家标准(GB/T13738.1-1997) 中规定，总灰分的最高含量应≤多少 ()", "options": {"A": "6.0%", "B": "6.5%", "C": "7.0%", "D": "7.5%"}, "answer": "B", "explanation": "", "id": 342, "global_id": 342}, {"type": "single", "stem": "毛茶计价办法规定，正品茶室外形、内质分别定等各半计算()给价。", "options": {"A": "合并", "B": "按外形定等", "C": "按内质定等", "D": "外形、内质各半"}, "answer": "A", "explanation": "", "id": 343, "global_id": 343}, {"type": "single", "stem": "名优绿茶审评，最为适宜的评茶杯碗应为：().", "options": {"A": "150ml 精茶杯碗", "B": "200ml 毛茶杯碗", "C": "250ml 毛茶杯碗", "D": "110ml 杯碗"}, "answer": "A", "explanation": "", "id": 344, "global_id": 344}, {"type": "single", "stem": ".茶汤呈“粉红色”的原因是()", "options": {"A": "“C.TC. ”茶加奶", "B": "茶汤温度下降", "C": "酶促氧化偏轻", "D": "品质较差的小叶种红茶"}, "answer": "A", "explanation": "", "id": 345, "global_id": 345}, {"type": "single", "stem": "乌龙茶的正茶分为()", "options": {"A": "铁观音色种", "B": "正茶副茶", "C": "粗茶细茶", "D": "茶梗茶朴"}, "answer": "A", "explanation": "乌龙茶的正茶分为几种，其中铁观音色种是乌龙茶中的一种，属于正茶的 一种。因此，选项A是正确的答案。", "id": 346, "global_id": 346}, {"type": "single", "stem": "茶叶“花杂”的原因是()。", "options": {"A": "精致茶大小或长短不一", "B": "上中下三段茶比例不当", "C": "色泽杂乱净度较差花杂", "D": "制作过程火温过高"}, "answer": "B", "explanation": "", "id": 347, "global_id": 347}, {"type": "single", "stem": "感官审评室的光线要求接近自然光，光照强度控制在。()", "options": {"A": "500-700lux", "B": "700-1000lux", "C": "1000-1200lux", "D": "1200lux 以上"}, "answer": "B", "explanation": "", "id": 348, "global_id": 348}, {"type": "single", "stem": "茶叶小包装分软包装和硬包装两种，下列各茶叶种类相比而言，哪一种最适 ()", "options": {"A": "长炒青(三杯香)", "B": "工夫红茶", "C": "茉莉烘青", "D": "珠茶"}, "answer": "D", "explanation": "", "id": 349, "global_id": 349}, {"type": "single", "stem": ".常用“苹果绿’来描述()外形汤色叶底色泽。", "options": {"A": "西湖龙井", "B": "齐山名片", "C": "天山绿茶", "D": "顾渚紫笋"}, "answer": "A", "explanation": "", "id": 350, "global_id": 350}, {"type": "single", "stem": "茶叶水分含量太高，在适宜的温度条件下，()会活化，各种生化成分也会随 之转化 。", "options": {"A": "碱", "B": "酶", "C": "氧", "D": "糖"}, "answer": "B", "explanation": "", "id": 351, "global_id": 351}, {"type": "single", "stem": "当水中的钙、镁离子含量()该水称为硬水。", "options": {"A": "超过8mg/L", "B": "少于8mg/L", "C": "等于8mg/L", "D": "0mg/L"}, "answer": "A", "explanation": "硬水是指水中含有较多的钙、镁离子，这些离子在水中以碳酸盐的形式存 在。当水中钙、镁离子含量超过一定水平时，就称为硬水。这个水平在不同国家 和地区可能有所不同，但通常在8mg/L 或更高。因此，选项A 是正确的答案。", "id": 352, "global_id": 352}, {"type": "single", "stem": "茶号“938.9.”代表()绿茶贸易标准样", "options": {"A": "特贡超特级", "B": "特贡特级", "C": "贡熙一级", "D": "贡熙二级"}, "answer": "C", "explanation": "", "id": 353, "global_id": 353}, {"type": "single", "stem": "叶底叶缘或叶面有局部黑色或黄色烧焦的斑痕，用下列评语描述：()", "options": {"A": "焦斑", "B": "斑痕", "C": "黄斑", "D": "黑斑"}, "answer": "A", "explanation": "", "id": 354, "global_id": 354}, {"type": "single", "stem": "中国的有机茶在生产过程中 施用化肥农药。()", "options": {"A": "不允许", "B": "可以施", "C": "允许少量施用", "D": "应该大量施用"}, "answer": "A", "explanation": "", "id": 355, "global_id": 355}, {"type": "single", "stem": "色泽浑暗事名优绿茶的致命缺点，主要原因是()", "options": {"A": "现采现制", "B": "干燥温度较高，时间短", "C": "选用大叶种鲜叶", "D": "炒制多杨抖。"}, "answer": "A", "explanation": "", "id": 356, "global_id": 356}, {"type": "single", "stem": "以下关干祁手红外形品质特征描述错误的是()。", "options": {"A": "特级条索细紧，乌黑油润", "B": "一级条索紧细，芽尖金黄，色乌润，无梗杂", "C": "二级条索紧结，乌润，微有嫩茎梗", "D": "三级条索一芽三叶至四叶，条索肥壮，尚紧结，有梗、朴"}, "answer": "D", "explanation": "", "id": 357, "global_id": 357}, {"type": "single", "stem": "名优绿茶杀青时锅中心高温区达()左右。", "options": {"A": "100℃", "B": "220℃", "C": "260℃", "D": "350℃"}, "answer": "C", "explanation": "", "id": 358, "global_id": 358}, {"type": "single", "stem": "抽气充氮是保管较为先进方法，氮要求茶叶含水量在()否则不利贮藏。()", "options": {"A": "2-5%", "B": "7%", "C": "9%", "D": "12%"}, "answer": "A", "explanation": "", "id": 359, "global_id": 359}, {"type": "single", "stem": "茶号“9368”代表()绿茶贸易标准样。()", "options": {"A": "珍眉一级", "B": "珍眉二级", "C": "珍眉三级", "D": "珍眉四级"}, "answer": "B", "explanation": "", "id": 360, "global_id": 360}, {"type": "single", "stem": "茶叶似“秋风落叶”干枯松散的原因是()。", "options": {"A": "原料幼嫩；", "B": "做青不足；", "C": "炒青温度过高；", "D": "揉捻不足。"}, "answer": "D", "explanation": "", "id": 361, "global_id": 361}, {"type": "single", "stem": "目前炒青绿茶的二青一般采用()。", "options": {"A": "锅炒", "B": "滚炒", "C": "烘", "D": "滚炒和锅炒结合"}, "answer": "C", "explanation": "目前炒青绿茶的二青一般采用锅炒或滚炒和锅炒结合的方式。二青是绿茶 的加工过程中进行复火(提香)的过程，具体方法根据不同品种和工艺而异。因 此，选项C 是正确的答案。", "id": 362, "global_id": 362}, {"type": "single", "stem": "茶汤苦味在口腔的()部位感受最多。()", "options": {"A": "舌面", "B": "两颊", "C": "喉头", "D": "上颚"}, "answer": "C", "explanation": "", "id": 363, "global_id": 363}, {"type": "single", "stem": "以下属于描述扁形绿茶外形弯曲的品质术语为()。", "options": {"A": "不扁平", "B": "形状不紧、边沿不光削", "C": "不平滑挺直", "D": "条形过于细紧"}, "answer": "C", "explanation": "", "id": 364, "global_id": 364}, {"type": "single", "stem": "红茶审评，其浸泡时间为()分钟。", "options": {"A": "2", "B": "5", "C": "4", "D": "6"}, "answer": "B", "explanation": "", "id": 365, "global_id": 365}, {"type": "single", "stem": "为增加审评室的光线， 一般采用()斗式采光窗。", "options": {"A": "南向", "B": "北向", "C": "东向", "D": "西向"}, "answer": "B", "explanation": "", "id": 366, "global_id": 366}, {"type": "single", "stem": "小包装精品、高级名茶以()贮藏，效果最好。()", "options": {"A": "灰藏法", "B": "抽气充氮", "C": "冷柜", "D": "仓库贮存"}, "answer": "C", "explanation": "", "id": 367, "global_id": 367}, {"type": "single", "stem": "工夫红茶外形的品质系数(权数)为()。", "options": {"A": "30", "B": "20", "C": "25", "D": "10"}, "answer": "C", "explanation": "", "id": 368, "global_id": 368}, {"type": "single", "stem": "以下关于白毛茶各级外形描述正确的是()。", "options": {"A": "特级色泽翠绿或灰绿，匀润", "B": "一级色泽翠绿或灰绿，叶背有白茸毛，毫心很白", "C": "二级色泽嫩叶灰绿或暗绿，少部分青绿叶及红张，无老梗老叶", "D": "三级色泽嫩叶灰绿或暗绿，无青绿叶及红张，无老梗老叶"}, "answer": "D", "explanation": "", "id": 369, "global_id": 369}, {"type": "single", "stem": "评茶人员应充分认识到自己所从事职业的()价值，树立职业荣誉感。", "options": {"A": "经济", "B": "政治", "C": "社会", "D": "产业"}, "answer": "C", "explanation": "", "id": 370, "global_id": 370}, {"type": "single", "stem": "以下茶叶一般没有经过杀青而直接进行揉捻的是()。", "options": {"A": "乌龙茶", "B": "红茶", "C": "绿茶", "D": "黄茶"}, "answer": "B", "explanation": "", "id": 371, "global_id": 371}, {"type": "single", "stem": "某茶厂4-6月的销售额分别为115万元、110万元、120万元试用加权平均 法预测7月份的销售量为()。()", "options": {"A": "110 万元", "B": "115 万元", "C": "115.83 万元", "D": "116.5 万元"}, "answer": "C", "explanation": "加权平均法是根据过去一定时间的统计资料，求出各个项目的权数，并据 此计算出销售量的方法。根据题中给出的数据，我们可以求出各个时期销售额的 加权平均数，进而预测7月份的销售量。加权平均数=各期销售额之和/各期销售 额的权数之和已知前三个月销售额分别为：115万元、110万元、120万元根据 加权平均法，可得到加权平均数：(115+110+120)/(4+5+6)=570/15=38而第四个 月的销售权数将落在中间，因此预测7月份的销售量为38+6=44(约等于)。换 算成近似的小数，即C选项的115.83万元。", "id": 372, "global_id": 372}, {"type": "single", "stem": "外形特征“圆扁枯黄”属于珠茶()级。", "options": {"A": "三级", "B": "四级", "C": "五级", "D": "不列级级"}, "answer": "D", "explanation": "珠茶的外观特征为圆扁形，色泽为枯黄，等级最高的珠茶属于特级或一级， 最低的珠茶则为不列级级。根据题干中描述的外形特征“圆扁枯黄”可以推断出 属于三级以下的等级，因此答案为D, 即不列级级。", "id": 373, "global_id": 373}, {"type": "single", "stem": "汤色黄带浅绿色，运用()术语描述。", "options": {"A": "绿黄", "B": "黄绿", "C": "杏黄", "D": "浅黄"}, "answer": "C", "explanation": "", "id": 374, "global_id": 374}, {"type": "single", "stem": "鲜叶为一芽一叶或一芽二叶，杀青后用理条机理直，然后烘干。其形状应呈 现出：()", "options": {"A": "自然朵形", "B": "条形", "C": "卷曲形", "D": "燕尾形"}, "answer": "D", "explanation": "", "id": 375, "global_id": 375}, {"type": "single", "stem": ".下列()有碍于品茶室空气新鲜", "options": {"A": "增设气窗", "B": "落水管设盛水弯头", "C": "地板打蜡", "D": "远离实验室"}, "answer": "C", "explanation": "", "id": 376, "global_id": 376}, {"type": "single", "stem": "茶树氮素代谢特点是喜铵耐铵，并在体内合成积累高含量的()等特征性成分。", "options": {"A": "糖类、多酚类和脂类", "B": "蛋白质、糖类和多酚类", "C": "多酚类、生物碱和氨基酸", "D": "茶氨酸，咖啡碱和茶多酚"}, "answer": "D", "explanation": "茶树氮素代谢具有喜铵耐铵的特点，即茶树对氮素的吸收和利用非常喜欢 铵离子，同时，茶树在体内合成并积累高含量的茶氨酸、咖啡碱和茶多酚等特征 性成分。因此，选项D 是正确的答案。", "id": 377, "global_id": 377}, {"type": "single", "stem": "评茶室，凡遇感冒鼻塞，不宜采用()解除。", "options": {"A": "“滴鼻净”开窍", "B": "用鼻通开窍", "C": "开水熏吸", "D": "带口罩"}, "answer": "B", "explanation": "", "id": 378, "global_id": 378}, {"type": "single", "stem": "在某种程度上很轻微时用“()”描述。", "options": {"A": "稍", "B": "略", "C": "微", "D": "欠"}, "answer": "C", "explanation": "", "id": 379, "global_id": 379}, {"type": "single", "stem": "审评乌龙茶第二次浸泡时间为()分钟。", "options": {"A": "2", "B": "3", "C": "4", "D": "5"}, "answer": "B", "explanation": "", "id": 380, "global_id": 380}, {"type": "single", "stem": ".评茶时，工作人员在审评室()", "options": {"A": "可以自由出入", "B": "不宜参与评茶", "C": "可以高声议论", "D": "可以会客"}, "answer": "B", "explanation": "", "id": 381, "global_id": 381}, {"type": "single", "stem": "名优绿茶香气项目的品质系数为()", "options": {"A": "30.%", "B": "25.%", "C": "15.%", "D": "10.%"}, "answer": "B", "explanation": "", "id": 382, "global_id": 382}, {"type": "single", "stem": "茶号“9380”代表()绿茶贸易标准样。()", "options": {"A": "雨茶一级", "B": "雨茶二级", "C": "秀眉特级", "D": "秀眉三级"}, "answer": "D", "explanation": "", "id": 383, "global_id": 383}, {"type": "single", "stem": "在静置窨花过程，茶坯吸香的同时，也吸收鲜花中的水分，内含物氧化产生 热量；鲜花呼吸作用也不断放出二氧化碳和热量。因此，窨堆中热量不断累积， 堆温逐渐上升，当堆温上升到多少时应进行通花散热。()", "options": {"A": "38℃-42℃", "B": "45℃-47℃", "C": "48℃-50℃", "D": "50℃-55℃"}, "answer": "C", "explanation": "由于工艺操作过程中会产生热量，为了防止温度过高对茶叶和鲜花造成不 良影响，需要在一定时间间隔内进行通花散热。根据题目描述，当堆温上升到4 8℃-50℃时，应该进行通花散热。因此，选项C是正确的答案。", "id": 384, "global_id": 384}, {"type": "single", "stem": ".黄金桂如兰似桂的幽香属于()香。", "options": {"A": "茶类香", "B": "品种香", "C": "产地香", "D": "季节香"}, "answer": "A", "explanation": "", "id": 385, "global_id": 385}, {"type": "single", "stem": "所保留的市场参样， 一般为一个级别3只至()只。", "options": {"A": "4", "B": "5", "D": "8"}, "answer": "B", "explanation": "", "id": 386, "global_id": 386}, {"type": "single", "stem": "为判断茶叶真实形状和色泽，审评室宜用()。", "options": {"A": "氖气灯", "B": "碘钨灯", "C": "日光灯", "D": "紫外线灯"}, "answer": "C", "explanation": "", "id": 387, "global_id": 387}, {"type": "single", "stem": "审评香气，冬天要求要快的原因是()", "options": {"A": "温度较低", "B": "环境干燥", "C": "天高气爽", "D": "光线较弱"}, "answer": "A", "explanation": "", "id": 388, "global_id": 388}, {"type": "single", "stem": "出口眉茶标准样分为()花色品种", "options": {"A": "特珍、珍眉、秀眉", "B": "雨茶、秀眉、贡熙", "C": "特级、一至二级", "D": "特珍、珍眉、雨茶、秀眉、贡熙"}, "answer": "D", "explanation": "", "id": 389, "global_id": 389}, {"type": "single", "stem": "为保评茶室干燥，可以()。", "options": {"A": "地板打蜡", "B": "不能使用除湿机", "C": "地板用多孔板架空地板", "D": "透光窗种植乔木树种。"}, "answer": "C", "explanation": "", "id": 390, "global_id": 390}, {"type": "single", "stem": "“干茶叶色不一致，杂乱、净度差”的特征用下列评茶术语描述：()", "options": {"A": "老嫩不匀", "B": "老嫩欠匀", "C": "杂乱", "D": "花杂"}, "answer": "D", "explanation": "", "id": 391, "global_id": 391}, {"type": "single", "stem": "黄金桂，原产于福建省安溪县虎邱乡罗岩村。属无性系，小乔木型，中叶类。 根据发芽的时间划分为：()", "options": {"A": "早生种", "B": "中生种", "C": "晚生种", "D": "中晚生种"}, "answer": "A", "explanation": "黄金桂是一种茶树品种，原产于福建省安溪县虎邱乡罗岩村，属于无性系、 小乔木型、中叶类。根据发芽的时间划分，黄金桂被归类为早生种。这是因为它 的发芽时间相对较早，通常在春季早期就开始发芽生长。因此，在提供的选项中， A 项“早生种”是正确的答案。", "id": 392, "global_id": 392}, {"type": "single", "stem": "主评未评出优次时，副评()。", "options": {"A": "不宜穿插参与评茶", "B": "邀请第三者复评", "C": "与主评评议", "D": "主持评茶。"}, "answer": "A", "explanation": "", "id": 393, "global_id": 393}, {"type": "single", "stem": ". “西湖龙井”标准样分为()", "options": {"A": "特、一至三级", "B": "一至三级", "C": "一至四级", "D": "特一、特二、一至四级"}, "answer": "D", "explanation": "", "id": 394, "global_id": 394}, {"type": "single", "stem": "绿茶杀青过程主要原理是()。()", "options": {"A": "使多酚氧化酶活性钝化", "B": "使多酚氧化酶活性增强", "C": "使叶片失水", "D": "使叶片造型"}, "answer": "A", "explanation": "", "id": 395, "global_id": 395}, {"type": "single", "stem": "西湖龙井“老火糙米色”主要原因是()", "options": {"A": "早春气温低又早采", "B": "茶园遮荫", "C": "高温辉锅", "D": "夏秋茶转制龙井"}, "answer": "C", "explanation": "", "id": 396, "global_id": 396}, {"type": "single", "stem": "当脱镁叶绿素的比例达到()以上时，茶叶就会出现显著的褐变。", "options": {"A": "50%", "B": "60%", "C": "70%", "D": "80%"}, "answer": "C", "explanation": "", "id": 397, "global_id": 397}, {"type": "single", "stem": "白茶初制过程萎凋时失水快、鲜叶挤压等原因引起发酵过度产生似红茶的()。", "options": {"A": "熟味", "B": "焦味", "C": "酵味", "D": "酸味"}, "answer": "C", "explanation": "白茶是一种不经过发酵的茶叶，但在制作过程中，由于萎凋时失水快、鲜叶挤压 等原因，可能会引起发酵过度，产生似红茶的酵味。因此，选项C、酵味是正确 答案。选项A、熟味是指经过发酵的茶叶所具有的味道，与白茶制作过程无关。 选项B、焦味是指茶叶在制作过程中过度烘焙而产生的味道，也与白茶制作过程 无关。选项D、酸味也不是白茶制作过程中可能出现的味道。因此，答案为 C 、 酵味。", "id": 398, "global_id": 398}, {"type": "single", "stem": "在“南风火”天气会使茶叶香气()", "options": {"A": "青气", "B": "香气淡飘", "C": "日晒味", "D": "闷黄味"}, "answer": "B", "explanation": "", "id": 399, "global_id": 399}, {"type": "single", "stem": "根据等级评分法(百分制),某一批铁观音样品对照标准样进行评分，其品质 总分为76分，应定()级。", "options": {"A": "一级", "B": "二级", "C": "三级", "D": "四级"}, "answer": "B", "explanation": "", "id": 400, "global_id": 400}, {"type": "single", "stem": "茶叶中的有效成分中，具有防辐射、抗氧化作用的活性成分主要是下列哪一 种：()", "options": {"A": "茶多酚类", "B": "氨基酸类", "C": "维生素类", "D": "生物碱"}, "answer": "A", "explanation": "", "id": 401, "global_id": 401}, {"type": "single", "stem": "评茶时，凡遇感冒鼻塞，不宜采用()解除。", "options": {"A": "“滴鼻净”开窍", "B": "用鼻通开窍", "C": "开水熏吸", "D": "戴口罩"}, "answer": "B", "explanation": "", "id": 402, "global_id": 402}, {"type": "single", "stem": "()适宜纸包和纸袋装茶叶。()", "options": {"A": "灰藏法", "B": "抽气充氮", "C": "低温贮藏", "D": "仓库贮存"}, "answer": "A", "explanation": "", "id": 403, "global_id": 403}, {"type": "single", "stem": "根据等级评分法(百分制),某一批铁观音样品对照标准样进行评分，其品质 总分为86分，应定()级。", "options": {"A": "一级", "B": "二级", "C": "三级", "D": "四级"}, "answer": "B", "explanation": "", "id": 404, "global_id": 404}, {"type": "single", "stem": "以下()名茶素有“味美色翠香郁味甘”之誉。", "options": {"A": "庐山云雾茶", "B": "西湖龙井", "C": "白毫乌龙", "D": "凤凰单枞"}, "answer": "D", "explanation": "", "id": 405, "global_id": 405}, {"type": "single", "stem": "普洱茶按外观形态分为()两种类型。", "options": {"A": "沱茶、紧茶", "B": "散茶、紧压茶", "C": "饼茶、砖茶", "D": "生茶、熟茶"}, "answer": "B", "explanation": "", "id": 406, "global_id": 406}, {"type": "single", "stem": "在自然光充足情况下，评茶较为准确，因此干评台应()。", "options": {"A": "直射光照射得到地方；", "B": "南向窗下；", "C": "北向窗下；", "D": "西照窗下。"}, "answer": "C", "explanation": "", "id": 407, "global_id": 407}, {"type": "single", "stem": "乌龙茶外形花杂的原因是()。()", "options": {"A": "堆积过久，发酵过度", "B": "雨水青", "C": "滥采、一把抓", "D": "揉捻不足"}, "answer": "C", "explanation": "", "id": 408, "global_id": 408}, {"type": "single", "stem": "根据评茶室条件要求，湿评台工作面照度应不低于()。", "options": {"A": "750xl", "B": "1000x1", "D": "2000x1"}, "answer": "A", "explanation": "", "id": 409, "global_id": 409}, {"type": "single", "stem": "以等级实物标准样为依据，某批毛茶品质总分为87分，应定为()级。", "options": {"A": "一级一等", "B": "一级二等", "C": "二级一等", "D": "二级二等"}, "answer": "C", "explanation": "", "id": 410, "global_id": 410}, {"type": "single", "stem": "患有神经衰弱或睡眠不好的人，不宜过量饮茶，特别是浓茶，应适量饮茶， 且注意饮茶的浓度和时间。因为，茶叶中含有能兴奋中枢和周围神经系统的成分。 ()", "options": {"A": "芳香物质", "B": "咖啡碱", "C": "茶氨酸", "D": "茶多酚"}, "answer": "B", "explanation": "", "id": 411, "global_id": 411}, {"type": "single", "stem": "乌龙茶采用倒钟形杯审评时，第二次冲泡时间为()。", "options": {"A": "2 分钟", "B": "3分钟", "C": "5 分钟", "D": "6 分钟"}, "answer": "B", "explanation": "", "id": 412, "global_id": 412}, {"type": "single", "stem": "根据GB/T21726-2008 标准描述，黄茶的加工关键工艺是()。", "options": {"A": "杀青", "B": "揉捻", "C": "闷 黄", "D": "干燥"}, "answer": "C", "explanation": "", "id": 413, "global_id": 413}, {"type": "single", "stem": "某批乌龙茶色种对样审评，加权平均后的品质总分为85分，应定()级。", "options": {"A": "特级", "B": "一 级", "C": "二级", "D": "三级"}, "answer": "C", "explanation": "", "id": 414, "global_id": 414}, {"type": "single", "stem": "综合评定的目的，以下描述错误的是()。", "options": {"A": "是根据茶叶品质的优次，按照市场行情，确定其价值", "B": "通过审评，指出茶叶在生产加工、栽培过程中优缺点并提出改进意见。", "C": "是保证符合标准等级的原料供精制厂经拼配付制后，生产出合格的产品。", "D": "严格对样评茶，实事求是地公正评定等级，确定其价格。"}, "answer": "D", "explanation": "", "id": 415, "global_id": 415}, {"type": "single", "stem": "根据舌的生理特点，舌根对()最敏感。", "options": {"A": "鲜味；", "B": "苦味；", "C": "咸味；", "D": "酸味。"}, "answer": "B", "explanation": "", "id": 416, "global_id": 416}, {"type": "single", "stem": "铁观音，又名魏荫种、红心(或红样)观音。原产于福建省安溪县西坪乡。属 无性系，灌木型，中叶类。根据发芽的时间划分为：()", "options": {"A": "早生种", "B": "中生种", "C": "晚生种", "D": "中晚生种"}, "answer": "C", "explanation": "", "id": 417, "global_id": 417}, {"type": "multi", "stem": "福建省乌龙茶品质的审评方法与红绿茶品质审评方法的区别在于：()", "options": {"A": "外形审评方法", "B": "用茶量", "C": "冲泡方法", "D": "汤色审评方法"}, "answer": "BC", "explanation": "", "id": 1, "global_id": 418}, {"type": "multi", "stem": "感觉审评是利用人的感觉器官对茶叶品质进行判断，影响茶叶品质感官审评鉴 定准确性的因素有：()", "options": {"A": "健康状态", "B": "性别", "C": "年龄", "D": "学历"}, "answer": "AC", "explanation": "", "id": 2, "global_id": 419}, {"type": "multi", "stem": "感觉审评是利用人的感觉器官对茶叶品质进行判断，影响茶叶品质感官审评鉴 定准确性的因素有：()", "options": {"A": "健康状态", "B": "性别", "C": "年龄", "D": "学历"}, "answer": "AC", "explanation": "", "id": 3, "global_id": 420}, {"type": "multi", "stem": "名优绿茶干茶色泽偏黄的原因有：()", "options": {"A": "杀青温度偏低", "B": "干燥时透气不够", "C": "贮藏时含水量过高", "D": "揉捻时间过长"}, "answer": "BC", "explanation": "", "id": 4, "global_id": 421}, {"type": "multi", "stem": "确保茶叶感官审评顺利完成的前提和保证是()。", "options": {"A": "特定的外部条件", "B": "统一的审评设备", "C": "规范的操作规程", "D": "特定的人员"}, "answer": "ABC", "explanation": "", "id": 5, "global_id": 422}, {"type": "multi", "stem": "下列哪几种茶的外形与色泽接近()", "options": {"A": "径山茶", "B": "松阳银猴茶", "C": "碧螺存茶", "D": "蒙顶甘露尜"}, "answer": "AC", "explanation": "", "id": 6, "global_id": 423}, {"type": "multi", "stem": "茶叶中水分含量是影响茶叶贮存品质景重要的因子之一，下列哪几种是国家标 准(GB,/T830.4.-200.2.)中规定的水分检测方法?()", "options": {"A": "103.℃4.h 恒重法", "B": "113.℃4.h 恒重法", "C": "120.℃1.h 恒重法", "D": "125.℃1.h 恒重法"}, "answer": "AC", "explanation": "", "id": 7, "global_id": 424}, {"type": "multi", "stem": "名优绿茶干茶色泽偏黄的原因有()", "options": {"A": "杀青温度偏低", "B": "千燥时透气不够", "C": "贮藏时含水量过高", "D": "揉捻时间过长"}, "answer": "BC", "explanation": "", "id": 8, "global_id": 425}, {"type": "multi", "stem": "茶叶中灰分含量是茶叶品质与茶叶卫生的重要指标，目前我们采用的总灰分检 测方法有哪几种?()", "options": {"A": "525.℃恒重法", "B": "550.℃恒重法", "C": "700.℃ 快速法", "D": "750.℃快速法"}, "answer": "AC", "explanation": "", "id": 9, "global_id": 426}, {"type": "multi", "stem": "工夫红茶初制加工中，第一道烘干(初烘)的主要作用是()", "options": {"A": "钝化酶的活性", "B": "散发水分", "C": "做形", "D": "做色"}, "answer": "ABC", "explanation": "", "id": 10, "global_id": 427}, {"type": "multi", "stem": "毛茶经过精制加工而成精制茶，精制茶的品质特征与毛系相比：()", "options": {"A": "香气更高", "B": "汤色更清澈", "C": "滋味更鲜爽", "D": "滋味更浓"}, "answer": "AD", "explanation": "", "id": 11, "global_id": 428}, {"type": "multi", "stem": "茶叶中灰分含量是茶叶品质与茶叶卫生的重要指标，目前我们采用的总灰分 检测方法有哪几种?()", "options": {"A": "525.℃恒重法", "B": "550.℃恒重法", "C": "700. ℃快速法", "D": "750. ℃快速法"}, "answer": "AC", "explanation": "", "id": 12, "global_id": 429}, {"type": "multi", "stem": "下列哪几种茶的外形与包泽接近()", "options": {"A": "太平猴魁", "B": "六安瓜片", "C": "黄山毛峰", "D": "泾县魁尖"}, "answer": "AD", "explanation": "", "id": 13, "global_id": 430}, {"type": "multi", "stem": "黑茶的渥堆发酵过程主要是()", "options": {"A": "湿、热作用", "B": "微生物作用", "C": "酶作用", "D": "物理作用"}, "answer": "AB", "explanation": "", "id": 14, "global_id": 431}, {"type": "multi", "stem": "条形名优绿茶干茶外形空松的原因有：()", "options": {"A": "杀青温度偏低", "B": "杀青叶含水量过低", "C": "揉捻时间太短", "D": "揉捻时间过长"}, "answer": "BC", "explanation": "", "id": 15, "global_id": 432}, {"type": "multi", "stem": "毛茶经过精制加工而成精制茶，精制茶的品质特征与毛茶相比：()", "options": {"A": "外形更为一致", "B": "汤色更明亮", "C": "色泽更艳", "D": "净度更好"}, "answer": "ABCD", "explanation": "", "id": 16, "global_id": 433}, {"type": "multi", "stem": "福建省乌龙茶品质的审评方法与红绿茶品质审评方法的区别在于：()", "options": {"A": "外形审评方法", "B": "审评次数", "C": "茶水比不同", "D": "叶底审评方法"}, "answer": "BC", "explanation": "", "id": 17, "global_id": 434}, {"type": "multi", "stem": "工夫红茶初制加工中，第一道烘干(初烘),的主要作用是()", "options": {"A": "钝化酶的活性", "B": "散发水分", "C": "做形", "D": "做色"}, "answer": "ABC", "explanation": "", "id": 18, "global_id": 435}, {"type": "multi", "stem": "长炒青茶的辉干在滚筒中进行，其主要目的有：()", "options": {"A": "做形", "B": "散发水分", "C": "挥发香气", "D": "品质一致"}, "answer": "ABC", "explanation": "", "id": 19, "global_id": 436}, {"type": "multi", "stem": "福建省乌龙茶品质的审评方法与红绿茶品质审评方法的区别在于：()", "options": {"A": "外形审评方法", "B": "审评次数", "C": "茶水比不同", "D": "叶底审评方法"}, "answer": "BC", "explanation": "", "id": 20, "global_id": 437}, {"type": "multi", "stem": "在正常情况下，包装的茶叶的含水率应控制在()以内，最好不要超过()", "options": {"A": "6%", "B": "7%", "C": "8%", "D": "9%"}, "answer": "AB", "explanation": "", "id": 21, "global_id": 438}, {"type": "multi", "stem": "工夫红茶初制加工中，第一道烘干(初烘)的主要作用是()", "options": {"A": "钝化酶的活性", "B": "散发水分", "C": "做形", "D": "做色"}, "answer": "ABC", "explanation": "", "id": 22, "global_id": 439}, {"type": "multi", "stem": "工夫红茶初制加工中，第一道烘干(初烘)的主要作用是()", "options": {"A": "钝化酶的活性", "B": "散发水分", "C": "做形", "D": "做色"}, "answer": "ABC", "explanation": "", "id": 23, "global_id": 440}, {"type": "multi", "stem": "下列哪几种茶的外形与包泽接近()", "options": {"A": "太平猴魁", "B": "六安瓜片", "C": "黄山毛峰", "D": "泾县魁尖"}, "answer": "AD", "explanation": "", "id": 24, "global_id": 441}, {"type": "multi", "stem": "下列哪几种茶的外形与包泽接近()", "options": {"A": "太平猴魁", "B": "六安瓜片", "C": "黄山毛峰", "D": "泾县魁尖"}, "answer": "AD", "explanation": "", "id": 25, "global_id": 442}, {"type": "multi", "stem": "“高山出好茶”的机理是：()", "options": {"A": "光照条件好", "B": "散射光多", "C": "空气新鲜", "D": "温差大"}, "answer": "BD", "explanation": "", "id": 26, "global_id": 443}, {"type": "multi", "stem": "《食品标签通用标准》规定了外包装标签必须标定的以下基本内容有：产品名 称质量(品质)等级，制造者经销者的名称和地址，日期标专和贮藏指南，标准代 号和顺序号，配料表，饮用方法，商标及条形码。还有：()", "options": {"A": "净含量及固形物重量", "B": "生产地点", "C": "批号", "D": "法人代表"}, "answer": "AC", "explanation": "", "id": 27, "global_id": 444}, {"type": "multi", "stem": "碧螺春茶的干燥在斜锅中进行，其主要目的有()", "options": {"A": "做形", "B": "散发水分", "C": "挥发香气", "D": "做色"}, "answer": "ABC", "explanation": "", "id": 28, "global_id": 445}, {"type": "multi", "stem": "条形名优绿茶干茶外形空松的原因有：()", "options": {"A": "杀青温度偏低", "B": "杀青叶含水量过低", "C": "揉捻时间太短", "D": "揉捻时间过长"}, "answer": "BC", "explanation": "", "id": 29, "global_id": 446}, {"type": "multi", "stem": "名优绿茶外形产生短碎的原因有：()", "options": {"A": "杀青温度偏高", "B": "杀青叶含水量过低", "C": "揉捻时间过长", "D": "干燥温度过高"}, "answer": "ABCD", "explanation": "", "id": 30, "global_id": 447}, {"type": "multi", "stem": "感觉审评是利用人的感觉器官对茶叶品质进行判断，影响茶叶品质感官审评 鉴定准确性的因素有：()", "options": {"A": "健康状态", "B": "性别", "C": "年龄", "D": "学历"}, "answer": "AC", "explanation": "", "id": 31, "global_id": 448}, {"type": "multi", "stem": "长炒青茶的辉干在滚筒中进行，其主要目的有：()", "options": {"A": "做形", "B": "散发水分", "C": "挥发香气", "D": "品质一致"}, "answer": "ABC", "explanation": "", "id": 32, "global_id": 449}, {"type": "multi", "stem": "毛茶经过精制加工而成精制茶，精制茶的品质特征与毛系相比：()", "options": {"A": "香气更高", "B": "汤色更清澈", "C": "滋味更鲜爽", "D": "滋味更浓"}, "answer": "AD", "explanation": "", "id": 33, "global_id": 450}, {"type": "multi", "stem": "毛茶经过精制加工而成精制茶，精制茶的品质特征与毛系相比：()", "options": {"A": "香气更高", "B": "汤色更清澈", "C": "滋味更鲜爽", "D": "滋味更浓"}, "answer": "AD", "explanation": "", "id": 34, "global_id": 451}, {"type": "multi", "stem": "《食品标签通用标准》规定了外包装标签必须标定的以下基本内容有：产品名 称、质量(品质)等级，制造者、经销者的名称和地址，日期标专和贮藏指南，标 准代号和顺序号，配料表，饮用方法，商标及条形码，还有()", "options": {"A": "质量(品质)等级", "B": "生产地点", "C": "配料表", "D": "法人代表"}, "answer": "AC", "explanation": "", "id": 35, "global_id": 452}, {"type": "multi", "stem": "龙井茶的辉锅采用“手不离茶，茶不离锅”的加工方法，在此，干燥的主要 目的有：()", "options": {"A": "做形", "B": "散发水分", "C": "挥发香气", "D": "做色"}, "answer": "ABCD", "explanation": "", "id": 36, "global_id": 453}, {"type": "multi", "stem": "条形名优绿茶干茶外形空松的原因有：()", "options": {"A": "杀青温度偏低", "B": "杀青叶含水量过低", "C": "揉捻时间太短", "D": "揉捻时间过长"}, "answer": "BC", "explanation": "", "id": 37, "global_id": 454}, {"type": "multi", "stem": "毛茶经过精制加工而成精制茶，精倒茶的品质特征与毛茶相比：()", "options": {"A": "外形更为一致", "B": "香气更鲜爽", "C": "叶底更明亮", "D": "色泽更润"}, "answer": "ABD", "explanation": "", "id": 38, "global_id": 455}, {"type": "multi", "stem": "下列哪几种茶的外形与色泽接近?()", "options": {"A": "蒙顶黄芽", "B": "君山银针茶", "C": "竹叶青茶", "D": "开化龙顶茶"}, "answer": "AB", "explanation": "", "id": 39, "global_id": 456}, {"type": "multi", "stem": "下列哪几种茶的外形与色泽接近?()", "options": {"A": "径山茶", "B": "松阳银猴茶", "C": "碧螺春茶", "D": "蒙顶甘露茶"}, "answer": "CD", "explanation": "", "id": 40, "global_id": 457}, {"type": "multi", "stem": "福建省马龙茶品质的审评方法与红绿茶品质审评方法的区别在于：()", "options": {"A": "滋味审评方法", "B": "闻香方法", "C": "用具不同", "D": "叶底审评方法"}, "answer": "BC", "explanation": "", "id": 41, "global_id": 458}, {"type": "multi", "stem": "长炒青茶的辉干在滚筒中进行，其主要目的有：()", "options": {"A": "做形", "B": "散发水分", "C": "挥发香气", "D": "品质一致"}, "answer": "ABC", "explanation": "", "id": 42, "global_id": 459}, {"type": "judge", "stem": "眉茶精致本身路，在紧门抖出的珍眉头子茶用来做贡熙。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 1, "global_id": 460}, {"type": "judge", "stem": "岗位职责是指劳动岗位的职能与上岗职工所负担的责任。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "岗位职责是指一个岗位所要求的需要去完成的工作内容以及应当承担的责 任范围，包括对该岗位的绩效标准、报告关系、监督关系、管理权限、职责范围、 沟通方式等的具体描述。而“上岗职工所负担的责任”更多地是指员工在具体工 作中所承担的职责和义务。", "id": 2, "global_id": 461}, {"type": "judge", "stem": "品质优异的本山可以与同等的铁观音给价。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 3, "global_id": 462}, {"type": "judge", "stem": "白毫银针白毫披露，“银装素裹”是品质优异的特征。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 4, "global_id": 463}, {"type": "judge", "stem": "职业道德有利于行业活动的顺利开展及劳动者素质的不断提高。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 5, "global_id": 464}, {"type": "judge", "stem": "叶质粗老及大叶种或秋冬生产的红碎茶常出现棕黄色的色泽。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 6, "global_id": 465}, {"type": "judge", "stem": "品质较差的秀眉称为“三角片”", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 7, "global_id": 466}, {"type": "judge", "stem": "道德者，行也，而非言也。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 8, "global_id": 467}, {"type": "judge", "stem": "香气高低是区别铁观音与色种的主要标志。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 9, "global_id": 468}, {"type": "judge", "stem": "金尖茶是以四川雅安及周边地区的做庄茶及金玉茶(晒青毛茶)为主要原料， 经过毛茶整理、半成品拼配、蒸汽压制成型，干燥，成品包装等工艺过程制成。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 10, "global_id": 469}, {"type": "judge", "stem": "根据茶叶品质审评结果的判定原则，任一品质因子评为-3.分应为不合格。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 11, "global_id": 470}, {"type": "judge", "stem": "名茶就是外形秀丽，内质优异的茶叶珍品。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 12, "global_id": 471}, {"type": "judge", "stem": "绿茶是以茶多酚的保留量高为主要特征的。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 13, "global_id": 472}, {"type": "judge", "stem": "根据茶叶品质审评判定原则，若几项品质因子得分合计为—3.分应评为不合 格。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 14, "global_id": 473}, {"type": "judge", "stem": "评茶之前应忌食大蒜、生葱、辣椒，喝酒等刺激性和辛辣食物，以保持味觉 器官的灵敏度。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 15, "global_id": 474}, {"type": "judge", "stem": "绿茶碳贮法是目前科技水平条件下最佳的茶叶保存法。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 16, "global_id": 475}, {"type": "judge", "stem": "爱岗敬业是社会主义市场经济条件下各行各业职业道德的最基本要求。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 17, "global_id": 476}, {"type": "judge", "stem": "梅占外形壮大结实香气特异与铁观音相似，品质没有多大差别。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 18, "global_id": 477}, {"type": "judge", "stem": "红茶萎凋过度，含水过少，成条率差，色暗、香低、味淡，叶底红暗，品质 差。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 19, "global_id": 478}, {"type": "judge", "stem": "泡茶用PH 值小于5以及非盐碱地地区的地表水为好。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 20, "global_id": 479}, {"type": "judge", "stem": "眉茶精致本身路，在紧门抖出的珍眉头子茶用来做贡熙。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 21, "global_id": 480}, {"type": "judge", "stem": "名优绿茶要取得优异品质，以芽叶全长2-2.5cm的鲜叶为宜", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 22, "global_id": 481}, {"type": "judge", "stem": "茶叶审评可以选择砂时器作为定时器。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 23, "global_id": 482}, {"type": "judge", "stem": "茶汤色泽与水质密切相关。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 24, "global_id": 483}, {"type": "judge", "stem": "绿毛茶精制，通过抖筛后的圆形茶茶坯做特珍或珍眉花色。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 25, "global_id": 484}, {"type": "judge", "stem": "爱岗敬业是社会主义市场经济条件下各行各业职业道德的最基本要求。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 26, "global_id": 485}, {"type": "judge", "stem": "绿茶中的大宗茶类经精制后有珍眉、秀眉、珠茶、贡熙、雨茶等花色，主要用 于外销。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 27, "global_id": 486}, {"type": "judge", "stem": "根据外形抖筛紧门规格，屯绿三四级为8.孔。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 28, "global_id": 487}, {"type": "judge", "stem": "糖类物质含量的高低是鲜叶老嫩的标志又可作为辨别真假茶的依据。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 29, "global_id": 488}, {"type": "judge", "stem": "开展茶叶质量咨询工作时，应先了解各茶类的初制加工等过程，根据样品找 出不足之处。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 30, "global_id": 489}, {"type": "judge", "stem": "名优绿茶加工中，揉捻后没有及时干燥，或干燥温度偏低容易出现汤发黄或 发 红 。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 31, "global_id": 490}, {"type": "judge", "stem": "质检审评，货样相符的，应评为标准级。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 32, "global_id": 491}, {"type": "judge", "stem": "雨茶一级的商品代号是8147,其品质要求细短紧结带蝌蚪形、色泽绿润、香 气高纯、滋味浓厚。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 33, "global_id": 492}, {"type": "judge", "stem": "龙井茶审评，侧重于外形。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 34, "global_id": 493}, {"type": "judge", "stem": "“糙米色”是狮峰龙井的一大特色，也是品质超群的一个重要标志。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 35, "global_id": 494}, {"type": "judge", "stem": "茉莉花茶茶汤要求醇和而不苦不涩，鲜爽而不闷不浊。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 36, "global_id": 495}, {"type": "judge", "stem": "日晒气较重的茶叶(乌龙茶),评定等级后，按次级给价。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 37, "global_id": 496}, {"type": "judge", "stem": "敏锐的感觉器官的分辨能力是需要经过评茶人员的有意识的短期训练才能具 备。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 38, "global_id": 497}, {"type": "judge", "stem": "陈香型铁观音必须存放5年以上。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 39, "global_id": 498}, {"type": "judge", "stem": "茶叶含水量要求在6%以下，以手揉拎叶片能成碎末，以利保存。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 40, "global_id": 499}, {"type": "judge", "stem": "乌龙茶的审评侧重内质的香气、滋味。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 41, "global_id": 500}, {"type": "judge", "stem": "普洱茶(熟茶)紧压茶外形色泽红褐，形状端正匀称、松紧适度、不起层脱面； 洒面茶应包心不外露；内质汤色红浓明亮，香气独特陈香，滋味醇厚回甘，叶底 红 褐 。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 42, "global_id": 501}, {"type": "judge", "stem": "西湖龙井茶的“糙米黄”可以靠火功烤制出来。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 43, "global_id": 502}, {"type": "judge", "stem": "根据评分方法(七档制),对照标准样“稍高”,应给+2分。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 44, "global_id": 503}, {"type": "judge", "stem": "“芽针肥壮匀齐”描述了特级白毫银针的条索", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 45, "global_id": 504}, {"type": "judge", "stem": "汤色深浅、亮暗是新茶与陈茶区别的主要标志。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 46, "global_id": 505}, {"type": "judge", "stem": "叶基部有“一点红”的龙井43.比龙井群体成品茶品质优异。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 47, "global_id": 506}, {"type": "judge", "stem": "在茶叶的评定过程中，要避免凭主观想象武断地下结论。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 48, "global_id": 507}, {"type": "judge", "stem": "“扁直”是大方茶应有的品质特征。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 49, "global_id": 508}, {"type": "judge", "stem": "职业道德包括道德规则、道德情操、道德品质等形式。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 50, "global_id": 509}, {"type": "judge", "stem": "职业道德是从道义上衡量本职工作，而职业责任则以从工作任务上来确定它 的内容。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 51, "global_id": 510}, {"type": "judge", "stem": "室内的建筑材料和内部设施应易于清洁，不吸附和不散发气味，器具清洁不 得留下气味。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 52, "global_id": 511}, {"type": "judge", "stem": "日晒气较重的茶叶(乌龙茶),评定等级后，按次级给价。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 53, "global_id": 512}, {"type": "judge", "stem": "绿毛茶按外形、内质八项因子和标准样评比，判定时各因子的品质高低之间 能相抵 。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 54, "global_id": 513}, {"type": "judge", "stem": "乌龙茶品质审评，若内质得分低于该级最低分数标准，均作降级处理。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 55, "global_id": 514}, {"type": "judge", "stem": "外销规格绿茶按条索、色泽、整碎、净度四项因子，审评时注意其规格特征.", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 56, "global_id": 515}, {"type": "judge", "stem": "花茶是我国特有的一种再加工茶。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 57, "global_id": 516}, {"type": "judge", "stem": "凡干湿评略有烟气，尝滋味又尝不出来的应为正品茶。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 58, "global_id": 517}, {"type": "judge", "stem": "爱岗敬业是社会主义市场经济条件下各行各业职业道德的最基本要求。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 59, "global_id": 518}, {"type": "judge", "stem": "龙井茶审评，侧重于外形。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 60, "global_id": 519}, {"type": "judge", "stem": "采摘芽芯制作的名茶，品质最为优异。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 61, "global_id": 520}, {"type": "judge", "stem": "香气高低是区别铁观音与色种的主要标志。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 62, "global_id": 521}, {"type": "judge", "stem": "晒青毛茶主产于云南。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 63, "global_id": 522}, {"type": "judge", "stem": "秀眉特级要求香气纯正、滋味浓带涩。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 64, "global_id": 523}, {"type": "judge", "stem": "日晒气较重的茶叶(乌龙茶),评定等级后，按次级给价。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 65, "global_id": 524}, {"type": "judge", "stem": "道德是调整人们之间以及个人和社会之间关系的行为规范的总和", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 66, "global_id": 525}, {"type": "judge", "stem": "根据茶叶品质审评结果判定原则，若几项品质因子得分合计为-3.分应评为不 合 格 。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 67, "global_id": 526}, {"type": "judge", "stem": "某一批白毛茶对样评茶时，外形评一下，内质评二下，应以二上计价。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 68, "global_id": 527}, {"type": "judge", "stem": "眉茶精制本身路，在紧门抖出的珍眉头子茶用来做贡熙。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 69, "global_id": 528}, {"type": "judge", "stem": "根据外形抖筛紧门规格，屯绿一级为10孔。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 70, "global_id": 529}, {"type": "judge", "stem": "碧螺春名茶要求券曲旱螺，条形纤细，色泽银绿隐翠，白毫显现。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "碧螺春是中国的一种名茶，其品质特点是卷曲如螺，纤细秀丽，色泽鲜润， 白毫毕露，银绿隐翠，香气浓郁，滋味鲜爽。这种茶的名称“碧螺春”就来源于 其独特的形状和色泽。", "id": 71, "global_id": 530}, {"type": "judge", "stem": "眉茶精制本身路，在紧门抖出的珍眉头子茶用来做贡熙", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 72, "global_id": 531}, {"type": "judge", "stem": "质检审评，货样相符的，应评为标准级。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 73, "global_id": 532}, {"type": "judge", "stem": "武夷岩茶的精制工序：毛茶--归堆、定级--筛号茶取料--拣剔、风选--筛号茶 拼配--干燥-摊凉--匀堆--自检--定量包装--产品。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 74, "global_id": 533}, {"type": "judge", "stem": "茶叶质量的咨询工作首先应了解各类茶叶产品精制的主要工序和要求。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 75, "global_id": 534}, {"type": "judge", "stem": "绿毛茶审评应选用150ml 的杯，投叶量为5g。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 76, "global_id": 535}, {"type": "judge", "stem": "维生素 C,是绿茶所含的保健成分。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 77, "global_id": 536}, {"type": "judge", "stem": "品质优异的本山可以与同等的铁观音给价。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 78, "global_id": 537}, {"type": "judge", "stem": "感官审评室内环境应空气清新，无异味，湿度和温度应适宜，室内安静、整洁、 明 亮 。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 79, "global_id": 538}, {"type": "judge", "stem": "乌龙茶品质审评，若外形得分低于该级最低分数标准，均作降级处理。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 80, "global_id": 539}, {"type": "judge", "stem": "叶绿素及其转化产物是形成绿茶干茶香气和茶汁汤色的重要成分之一。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 81, "global_id": 540}, {"type": "judge", "stem": "凤凰单丛(枞)茶按感官指标分为特级、一级、二级、三级。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 82, "global_id": 541}, {"type": "judge", "stem": "拼和时，铁观音可与黄金桂拼配，提高品质。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 83, "global_id": 542}, {"type": "judge", "stem": "珍眉的等级分为特珍特级、特珍一级、特珍二级、珍眉一至四级。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 84, "global_id": 543}, {"type": "judge", "stem": "绿毛茶精制，通过抖筛后的非长条茶茶坯做贡熙花色。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 85, "global_id": 544}, {"type": "judge", "stem": "样品盘可以在盘的对角处开缺口。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 86, "global_id": 545}, {"type": "judge", "stem": "眉茶精制圆身路工艺流程以做贡熙为主。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 87, "global_id": 546}, {"type": "judge", "stem": "开展茶叶咨询指导工作时，客户应先交费，才能给予解答。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 88, "global_id": 547}, {"type": "judge", "stem": "高级工夫红茶要求碗沿有黄色“金圈”。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 89, "global_id": 548}, {"type": "judge", "stem": "名茶就是萌发早，能在市场上“抢新”的茶叶。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 90, "global_id": 549}, {"type": "judge", "stem": "夏秋采制的西湖龙井与浙江龙井无本质上差别。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "夏秋采制的西湖龙井与浙江龙井在本质上是相同的，都属于龙井茶的一种。 它们的主要区别在于采摘时间和产地。西湖龙井特指在杭州市西湖区采摘的龙井 茶，而浙江龙井则是指在浙江省内其他地区采摘的龙井茶。尽管产地有所不同， 但它们的制作工艺、品质特征和口感等方面都相似。", "id": 91, "global_id": 550}, {"type": "judge", "stem": "根据茶叶品质审评结果的判定原则，任一品质因子评为-3分应为不合格。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 92, "global_id": 551}, {"type": "judge", "stem": "高级嫩叶揉捻容易成条，为保持良好的色泽和香气，采用冷揉。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 93, "global_id": 552}, {"type": "judge", "stem": "粗松是揉抢、包揉方法不当或程度不足造成的。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 94, "global_id": 553}, {"type": "judge", "stem": "叶基部有“一点红”的龙井43.比龙井群体成品茶品质优异。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 95, "global_id": 554}, {"type": "judge", "stem": "贡熙是长炒青中分离出的圆形茶。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 96, "global_id": 555}, {"type": "judge", "stem": "乌龙茶品质审评，若外形得分低于该级最低分数标准，均作降级处理。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 97, "global_id": 556}, {"type": "judge", "stem": "汤色正常、叶底细嫩就可以断定茶叶的香气、滋味不会差。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 98, "global_id": 557}, {"type": "judge", "stem": "眉茶精制本身路，在紧门抖出的眉头子茶用来做贡熙。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 99, "global_id": 558}, {"type": "judge", "stem": "大宗绿茶精制作业流程：毛茶处理--筛分--切断与轧碎--风选--拣剔--干燥 --拼配、匀堆装箱。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "大宗绿茶精制作业的流程确实包括了毛茶处理、筛分、切断与轧碎、风选、 拣剔、干燥、拼配以及匀堆装箱等步骤。这个流程的目的是通过一系列的处理和 加工，提高绿茶的品质，去除杂质，使茶叶的形状、色泽、香气和口感达到最佳 状态。1.毛茶处理：是对采摘后的茶叶进行初步整理和清洁。2.筛分：通过不同 大小的筛网，将茶叶按照大小进行分级。3.切断与轧碎：将茶叶切断或轧碎，以 适应不同的加工需求。4.风选：利用风力去除茶叶中的轻飘物和杂质。5.拣剔： 手工或机械去除茶叶中的不合格部分和杂质。6.干燥：通过烘干或炒干的方式， 去除茶叶中的多余水分，防止发霉。7.拼配：根据茶叶的品质和口感需求，将不 同级别的茶叶进行混合。8.匀堆装箱：将拼配好的茶叶进行均匀混合，然后装箱 或包装。", "id": 100, "global_id": 559}, {"type": "judge", "stem": "审评大宗茶中条红茶和传统的烘青的审评操作方法用于名茶评比，不仅影响 审评速度，而且影响审评结果的正确性。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 101, "global_id": 560}, {"type": "judge", "stem": "大宗绿茶叶底项目的品质系数(权数)为10。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 102, "global_id": 561}, {"type": "judge", "stem": "名优绿茶要取得嫩绿汤色，鲜叶嫩度以一芽一叶开展至一芽二叶初展为宜。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 103, "global_id": 562}, {"type": "judge", "stem": "黄茶是中国特产，属轻发酵茶类，加工工艺近似绿茶，只是在干燥过程的前 或后，增加一道“闷黄”的工艺，促使其多酚叶绿素等物质部份氧化。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 104, "global_id": 563}, {"type": "judge", "stem": "根据外形抖筛紧门规格，屯绿三四级为8.孔。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 105, "global_id": 564}, {"type": "judge", "stem": "名优绿茶要取得嫩绿汤色，鲜叶嫩度以一芽一叶开展至一芽二叶初展为宜。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 106, "global_id": 565}, {"type": "judge", "stem": "长炒青的外形，以圆而紧结的为好，松散多块的为差。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 107, "global_id": 566}, {"type": "judge", "stem": "四川黑茶有南路边茶和西路边茶2大类，南路边茶的产品有康砖与金尖，西 路边茶有茯砖茶和方包茶2种。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 108, "global_id": 567}, {"type": "judge", "stem": "等级评语是用来反映各级茶的品质要求和等级特征，具有级差的特征。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 109, "global_id": 568}, {"type": "judge", "stem": "杀青是形成黄茶、黑茶品质特征的基础。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 110, "global_id": 569}, {"type": "judge", "stem": "优质茶一定都是名茶。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 111, "global_id": 570}, {"type": "judge", "stem": "纯净水是泡茶的最佳选择用水。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 112, "global_id": 571}, {"type": "judge", "stem": "白毫银针白毫披露，“银装素裹”是品质优异的特征。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 113, "global_id": 572}, {"type": "judge", "stem": "凡干湿评略有烟气，尝滋味又尝不出来的应为正品茶。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 114, "global_id": 573}, {"type": "judge", "stem": "乌龙茶保管时不仅需要防潮、避光，同时最好能低温(恒温)保管。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 115, "global_id": 574}, {"type": "judge", "stem": "用于感官审评用的茶样用食指、拇指和中指抓取审评茶样，每杯用样可以多 次抓茶添增，不可在手中有余茶。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 116, "global_id": 575}, {"type": "judge", "stem": "红碎毛茶精制后，成品茶有碎茶、片茶、末茶三种类型。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 117, "global_id": 576}, {"type": "judge", "stem": "花茶浸泡5分钟后用于审评叶底香气的浓度和持久性。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 118, "global_id": 577}, {"type": "judge", "stem": "珠茶中分离出的长形茶称为雨茶。85.", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 119, "global_id": 578}, {"type": "judge", "stem": "铁观音复火温度控制依级别而定，高级茶火候饱足，增加醇度和耐泡度。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 120, "global_id": 579}, {"type": "judge", "stem": "夏秋季采制的西湖龙井与浙江龙井无本质上的差别。", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 121, "global_id": 580}, {"type": "judge", "stem": "糖类物质含量的高低是鲜叶老嫩的标志又可作为辨别真假茶的依据。", "options": {"A": "正确", "B": "错误"}, "answer": "B", "explanation": "", "id": 122, "global_id": 581}, {"type": "judge", "stem": "根据外形抖筛紧门规格，祁红一级为11-12孔", "options": {"A": "正确", "B": "错误"}, "answer": "A", "explanation": "", "id": 123, "global_id": 582}];
+
+// ============ STATE ============
+let currentFilter = 'all';
+let currentMode = 'quiz';  // quiz | review
+let filteredQuestions = [...ALL_QUESTIONS];
+let currentIndex = 0;
+let answers = {};  // global_id -> user's answer(s)
+let isShuffled = false;
+
+// ============ LOCAL STORAGE ============
+const STORAGE_KEY = 'teaQuizState_v1';
+const HISTORY_KEY = 'teaQuizHistory_v1';
+let saveTipTimer = null;
+
+function saveState() {
+  try {
+    const state = {
+      answers: answers,
+      currentIndex: currentIndex,
+      currentFilter: currentFilter,
+      currentMode: currentMode,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    // localStorage不可用时静默失败
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const state = JSON.parse(raw);
+    if (state.answers && typeof state.answers === 'object') answers = state.answers;
+    if (state.currentFilter) currentFilter = state.currentFilter;
+    if (state.currentIndex !== undefined) currentIndex = state.currentIndex;
+    if (state.currentMode) currentMode = state.currentMode;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function showSaveTip(msg) {
+  const tip = document.getElementById('saveTip');
+  if (!tip) return;
+  tip.textContent = msg;
+  tip.classList.add('show');
+  clearTimeout(saveTipTimer);
+  saveTipTimer = setTimeout(() => tip.classList.remove('show'), 2200);
+}
+
+function saveHistory(correct, wrong, total) {
+  try {
+    const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    history.push({
+      date: Date.now(),
+      correct: correct,
+      wrong: wrong,
+      total: total,
+      pct: total > 0 ? Math.round(correct / total * 100) : 0
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-10)));
+    renderHistory();
+  } catch (e) {}
+}
+
+function renderHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    const section = document.getElementById('historySection');
+    const list = document.getElementById('historyList');
+    if (!section || !list) return;
+
+    if (history.length === 0) {
+      section.classList.remove('show');
+      return;
+    }
+
+    section.classList.add('show');
+    let html = '';
+    for (let i = history.length - 1; i >= 0; i--) {
+      const h = history[i];
+      const d = new Date(h.date);
+      const dateStr = `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const cls = h.pct >= 60 ? 'good' : 'bad';
+      html += `<div class="history-item">
+        <span class="h-date">${dateStr}</span>
+        <span>✅ ${h.correct} / ❌ ${h.wrong}</span>
+        <span class="h-score ${cls}">${h.pct}%</span>
+      </div>`;
+    }
+    list.innerHTML = html;
+  } catch (e) {}
+}
+
+function clearAllProgress() {
+  const msg = '确定要清除全部答题记录和进度吗？此操作不可恢复！';
+  if (!confirm(msg)) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(HISTORY_KEY);
+  } catch (e) {}
+  answers = {};
+  pendingMulti = [];
+  currentIndex = 0;
+  document.getElementById('scoreCard').classList.remove('show');
+  document.getElementById('questionCard').style.display = '';
+  document.getElementById('navBar').style.display = 'flex';
+  renderAll();
+  updateScore();
+  renderHistory();
+  showSaveTip('🗑️ 已清除全部记录');
+}
+
+// ============ INIT ============
+function init() {
+  const restored = loadState();
+
+  // 应用筛选（不重置currentIndex，保留恢复的位置）
+  currentFilter = currentFilter || 'all';
+  filteredQuestions = currentFilter === 'all'
+    ? [...ALL_QUESTIONS]
+    : ALL_QUESTIONS.filter(q => q.type === currentFilter);
+  updateTabs();
+
+  // 恢复模式按钮状态
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === currentMode);
+  });
+
+  // 修正索引越界
+  if (currentIndex >= filteredQuestions.length || currentIndex < 0) currentIndex = 0;
+
+  renderAll();
+  updateScore();
+  renderHistory();
+
+  if (restored) {
+    const answeredCount = Object.keys(answers).filter(k => answers[k] !== '__revealed__').length;
+    showSaveTip(`✅ 已恢复上次进度（已答 ${answeredCount} 题）`);
+  }
+}
+
+function applyFilter(filter) {
+  currentFilter = filter;
+  if (filter === 'all') {
+    filteredQuestions = [...ALL_QUESTIONS];
+  } else {
+    filteredQuestions = ALL_QUESTIONS.filter(q => q.type === filter);
+  }
+  currentIndex = 0;
+  updateTabs();
+  renderAll();
+}
+
+function updateTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.filter === currentFilter);
+  });
+}
+
+// ============ RENDER ============
+function renderAll() {
+  updateProgress();
+  renderQuestion();
+  renderQuickNav();
+  updateNavButtons();
+  document.getElementById('scoreCard').classList.remove('show');
+  document.getElementById('questionCard').style.display = '';
+  document.getElementById('navBar').style.display = 'flex';
+}
+
+function renderQuestion() {
+  if (filteredQuestions.length === 0) {
+    document.getElementById('questionCard').innerHTML = '<div class="empty-state">📭 该分类暂无题目</div>';
+    return;
+  }
+
+  const q = filteredQuestions[currentIndex];
+  if (!q) return;
+
+  const typeNames = { single: '单选题', multi: '多选题', judge: '判断题' };
+  
+  document.getElementById('qNumber').textContent = `第 ${currentIndex + 1} 题`;
+  document.getElementById('qType').textContent = typeNames[q.type];
+  document.getElementById('qType').className = `q-type-tag ${q.type}`;
+  document.getElementById('qOrigin').textContent = `原编号: ${q.id}`;
+  document.getElementById('qStem').textContent = q.stem;
+
+  // Build options
+  const container = document.getElementById('optionsContainer');
+  const userAnswer = answers[q.global_id];
+  const isAnswered = userAnswer !== undefined;
+  const isReviewMode = currentMode === 'review';
+
+  let html = '';
+  const optionKeys = Object.keys(q.options).sort();
+  
+  for (const key of optionKeys) {
+    let cls = 'option';
+    if (isAnswered || isReviewMode) {
+      cls += ' disabled';
+      const isCorrect = q.answer.includes(key);
+      const isSelected = q.type === 'multi' 
+        ? (Array.isArray(userAnswer) && userAnswer.includes(key))
+        : (userAnswer === key);
+      
+      if (isCorrect && isSelected) cls += ' correct';
+      else if (isCorrect) cls += ' correct';
+      else if (isSelected) cls += ' wrong';
+    } else if (q.type === 'multi' && Array.isArray(userAnswer) && userAnswer.includes(key)) {
+      cls += ' selected';
+    } else if (q.type !== 'multi' && userAnswer === key) {
+      cls += ' selected';
+    }
+
+    html += `<div class="${cls}" data-key="${key}" onclick="selectOption('${key}')">
+      <span class="letter">${key}</span>
+      <span>${q.options[key]}</span>
+    </div>`;
+  }
+
+  // Multi-select confirm button
+  if (q.type === 'multi' && !isAnswered && !isReviewMode) {
+    html += `<button class="nav-btn primary" style="margin-top:12px;align-self:flex-start" onclick="confirmMulti()">✅ 确认多选答案</button>`;
+  }
+
+  container.innerHTML = html;
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  const exp = document.getElementById('explanation');
+  
+  if (isAnswered || isReviewMode) {
+    const isCorrect = checkAnswer(q, userAnswer);
+    if (isCorrect) {
+      fb.className = 'feedback correct-fb show';
+      fb.innerHTML = '✅ 回答正确！';
+    } else {
+      fb.className = 'feedback wrong-fb show';
+      const correctLabels = q.answer.split('').map(k => `${k}: ${q.options[k] || ''}`).join('，');
+      fb.innerHTML = `❌ 回答错误<br><span class="correct-answer">正确答案：${q.answer}（${correctLabels}）</span>`;
+    }
+
+    if (q.explanation && q.explanation.trim()) {
+      exp.className = 'explanation show';
+      exp.innerHTML = `<div class="exp-title">题目解析</div>${q.explanation}`;
+    } else {
+      exp.className = 'explanation';
+    }
+  } else {
+    fb.className = 'feedback';
+    exp.className = 'explanation';
+  }
+
+  updateProgress();
+  updateQuickNavHighlight();
+}
+
+function checkAnswer(q, userAnswer) {
+  if (!userAnswer) return false;
+  if (q.type === 'multi') {
+    const correct = q.answer.split('').sort().join('');
+    const user = (Array.isArray(userAnswer) ? userAnswer : [userAnswer]).sort().join('');
+    return correct === user;
+  }
+  return userAnswer === q.answer;
+}
+
+// ============ ACTIONS ============
+let pendingMulti = [];
+
+function selectOption(key) {
+  const q = filteredQuestions[currentIndex];
+  if (!q || currentMode === 'review') return;
+  if (answers[q.global_id] !== undefined) return; // already answered
+
+  if (q.type === 'multi') {
+    const idx = pendingMulti.indexOf(key);
+    if (idx >= 0) pendingMulti.splice(idx, 1);
+    else pendingMulti.push(key);
+    renderQuestion();
+  } else {
+    // Single or judge
+    answers[q.global_id] = key;
+    renderQuestion();
+    updateScore();
+    saveState();
+  }
+}
+
+function confirmMulti() {
+  const q = filteredQuestions[currentIndex];
+  if (!q || answers[q.global_id] !== undefined) return;
+  if (pendingMulti.length === 0) return;
+  
+  answers[q.global_id] = [...pendingMulti];
+  pendingMulti = [];
+  renderQuestion();
+  updateScore();
+  saveState();
+  showSaveTip('💾 进度已自动保存');
+}
+
+function revealAnswer() {
+  const q = filteredQuestions[currentIndex];
+  if (!q) return;
+  if (answers[q.global_id] !== undefined) return;
+  
+  if (currentMode === 'quiz') {
+    answers[q.global_id] = '__revealed__';
+    saveState();
+  }
+  renderQuestion();
+}
+
+function updateScore() {
+  let correct = 0;
+  let answered = 0;
+  for (const q of ALL_QUESTIONS) {
+    const ans = answers[q.global_id];
+    if (ans !== undefined && ans !== '__revealed__') {
+      answered++;
+      if (checkAnswer(q, ans)) correct++;
+    }
+  }
+  document.getElementById('score-display').textContent = `✅ ${correct} / ${answered}`;
+  updateQuickNavHighlight();
+
+  // Check if all visible questions answered
+  const allAnswered = filteredQuestions.every(q => answers[q.global_id] !== undefined);
+  if (allAnswered && filteredQuestions.length > 0) {
+    showScoreCard();
+  }
+}
+
+function showScoreCard() {
+  let correct = 0, wrong = 0, total = 0;
+  for (const q of filteredQuestions) {
+    const ans = answers[q.global_id];
+    if (ans !== undefined && ans !== '__revealed__') {
+      total++;
+      if (checkAnswer(q, ans)) correct++;
+      else wrong++;
+    }
+  }
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  
+  document.getElementById('scorePercent').textContent = pct + '%';
+  document.getElementById('scoreCorrect').textContent = correct;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreTotal').textContent = total;
+  document.getElementById('scoreCard').classList.add('show');
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('navBar').style.display = 'none';
+  document.getElementById('mobileNav').style.display = 'none';
+  saveHistory(correct, wrong, total);
+  saveState();
+}
+
+function resetQuiz() {
+  const answeredCount = Object.keys(answers).length;
+  if (answeredCount > 0) {
+    if (!confirm(`当前已答 ${answeredCount} 题，确定要清空并重新开始吗？`)) return;
+  }
+  answers = {};
+  pendingMulti = [];
+  currentIndex = 0;
+  document.getElementById('scoreCard').classList.remove('show');
+  document.getElementById('questionCard').style.display = '';
+  document.getElementById('navBar').style.display = 'flex';
+  document.getElementById('mobileNav').style.display = '';
+  document.getElementById('score-display').textContent = `✅ 0 / ${ALL_QUESTIONS.length}`;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  renderAll();
+  updateScore();
+  renderHistory();
+  showSaveTip('🔄 已重新开始');
+}
+
+// ============ NAVIGATION ============
+function nextQuestion() {
+  if (currentIndex < filteredQuestions.length - 1) {
+    currentIndex++;
+    pendingMulti = [];
+    renderAll();
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    pendingMulti = [];
+    renderAll();
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function jumpTo() {
+  const input = document.getElementById('jumpInput');
+  const num = parseInt(input.value);
+  if (num >= 1 && num <= filteredQuestions.length) {
+    currentIndex = num - 1;
+    pendingMulti = [];
+    renderAll();
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  input.value = '';
+}
+
+function updateNavButtons() {
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex >= filteredQuestions.length - 1;
+  document.getElementById('jumpInput').max = filteredQuestions.length;
+  document.getElementById('jumpInput').placeholder = `1-${filteredQuestions.length}`;
+
+  // Sync mobile nav
+  const mnPrev = document.getElementById('mnPrev');
+  const mnNext = document.getElementById('mnNext');
+  const mnCounter = document.getElementById('mnCounter');
+  if (mnPrev) mnPrev.disabled = currentIndex === 0;
+  if (mnNext) mnNext.disabled = currentIndex >= filteredQuestions.length - 1;
+  if (mnCounter) mnCounter.textContent = `${currentIndex + 1} / ${filteredQuestions.length}`;
+}
+
+// ============ PROGRESS ============
+function updateProgress() {
+  const total = filteredQuestions.length;
+  if (total === 0) {
+    document.getElementById('progress-text').textContent = '无题目';
+    document.getElementById('progress-percent').textContent = '0%';
+    document.getElementById('progress-fill').style.width = '0%';
+    return;
+  }
+  const answered = filteredQuestions.filter(q => answers[q.global_id] !== undefined).length;
+  const pct = Math.round(answered / total * 100);
+  document.getElementById('progress-text').textContent = `第 ${currentIndex + 1} / ${total} 题`;
+  document.getElementById('progress-percent').textContent = `已完成 ${answered}/${total} (${pct}%)`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ============ QUICK NAV ============
+function renderQuickNav() {
+  const container = document.getElementById('quickNav');
+  if (filteredQuestions.length > 200) {
+    container.innerHTML = '';
+    return; // Too many dots
+  }
+  let html = '';
+  for (let i = 0; i < filteredQuestions.length; i++) {
+    const q = filteredQuestions[i];
+    const ans = answers[q.global_id];
+    let cls = 'quick-dot';
+    if (i === currentIndex) cls += ' current';
+    if (ans && ans !== '__revealed__') {
+      if (checkAnswer(q, ans)) cls += ' correct-dot';
+      else cls += ' wrong-dot';
+    }
+    html += `<span class="${cls}" onclick="currentIndex=${i};pendingMulti=[];renderAll();document.getElementById('questionCard').scrollIntoView({behavior:'smooth',block:'start'})" title="第${i+1}题"></span>`;
+  }
+  container.innerHTML = html;
+}
+
+function updateQuickNavHighlight() {
+  const dots = document.querySelectorAll('.quick-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('current', i === currentIndex);
+    const q = filteredQuestions[i];
+    if (!q) return;
+    const ans = answers[q.global_id];
+    if (ans && ans !== '__revealed__') {
+      d.classList.toggle('correct-dot', checkAnswer(q, ans));
+      d.classList.toggle('wrong-dot', !checkAnswer(q, ans));
+    }
+  });
+}
+
+// ============ MODES ============
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  pendingMulti = [];
+  renderAll();
+}
+
+// ============ SHUFFLE ============
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  // Fisher-Yates shuffle
+  const arr = filteredQuestions;
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  isShuffled = true;
+  currentIndex = 0;
+  pendingMulti = [];
+  renderAll();
+  document.getElementById('shuffleBtn').textContent = '🔀 已打乱（点击重新打乱）';
+  setTimeout(() => {
+    document.getElementById('shuffleBtn').textContent = '🔀 随机打乱';
+  }, 2000);
+});
+
+// ============ MODE BUTTONS ============
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+});
+
+// ============ TAB CLICKS ============
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    applyFilter(tab.dataset.filter);
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  
+  const q = filteredQuestions[currentIndex];
+  
+  switch(e.key) {
+    case 'ArrowLeft':
+      e.preventDefault();
+      prevQuestion();
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      nextQuestion();
+      break;
+    case 'r':
+    case 'R':
+      e.preventDefault();
+      revealAnswer();
+      break;
+    case '1': case '2': case '3': case '4':
+    case 'a': case 'b': case 'c': case 'd':
+      e.preventDefault();
+      const key = e.key.toUpperCase();
+      if (q && q.options[key]) {
+        selectOption(key);
+      }
+      break;
+  }
+});
+
+// ============ START ============
+init();
+</script>
+
+</body>
+</html>
